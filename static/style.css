@@ -192,6 +192,9 @@ body {
 /* =========================
    MATH-FIELD
 ========================= */
+math-field {
+  --contains-highlight-background-color: transparent;
+}
 
 math-field::part(virtual-keyboard-toggle) {
     display: none;
