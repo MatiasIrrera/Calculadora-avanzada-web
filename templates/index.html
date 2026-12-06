@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Complex Calculator</title>
+    <script src="https://unpkg.com/mathlive"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="calculator-layout">
+        <div class="page-container">
+            <main class="calculator">
+                <header class="calculator-header">
+                    <h1>Scientific Complex Calculator</h1>
+                    
+                    <details class="other-functions-menu">
+                        <summary>Other Functions <span id="other-functions-arrow">﹀</span></summary>
+
+                        <div class="other-functions-content">
+                            <!-- The functions buttons -->
+                        </div>
+
+                    </details>
+                </header>
+
+                <section class="display-container">
+                    <math-field id="expression" class="expression"></math-field>
+
+                    <math-field id="result" class="result" readonly></math-field>
+                </section>
+
+                <section class="options-container">
+
+                    <div class="mode-container">
+                        <label for="mode">Mode:</label>
+                        <select id="mode">
+                            <option value="Calculate">Calculate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                    
+                    <div class="store-container">
+                        <label>Store:</label>
+                        <details class="store-menu">
+                            <summary>Constants <span id="store-arrow">﹀</span></summary>
+
+                            <div class="store-menu-content">
+                                <button type="button" data-store-key="A">Store A</button>
+                                <button type="button" data-store-key="B">Store B</button>
+                                <button type="button" data-store-key="C">Store C</button>
+                                <button type="button" data-store-key="D">Store D</button>
+                                <button type="button" data-store-key="F">Store F</button>
+                                <button type="button" data-store-key="x">Store x</button>
+                                <button type="button" data-store-key="y">Store y</button>
+                                <button type="button" data-store-key="z">Store z</button>
+                            </div>
+                        </details>
+
+                    </div>
+
+
+                </section>
+
+                <section id="buttons" class="buttons-grid" aria-label="Teclado de la calculadora">
+                    <!-- Buttons grid -->
+                </section>
+
+            </main>
+
+            <footer class="calculator-footer">
+                    
+            </footer> 
+
+        </div>
+
+        <!-- PANEL DE CONSTANTES -->
+        <aside class="constants-panel">
+
+            <h3>Constants values</h3>
+
+            <div class="constant-item">
+                <span>A</span>
+                <math-field id="constant-A" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>B</span>
+                <math-field id="constant-B" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>C</span>
+                <math-field id="constant-C" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>D</span>
+                <math-field id="constant-D" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>F</span>
+                <math-field id="constant-F" read-only></math-field>
+            </div>
+
+            <div class="constant-divider"></div>
+
+            <div class="constant-item">
+                <span>x</span>
+                <math-field id="constant-x" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>y</span>
+                <math-field id="constant-y" read-only></math-field>
+            </div>
+
+            <div class="constant-item">
+                <span>z</span>
+                <math-field id="constant-z" read-only></math-field>
+            </div>
+
+        </aside>
+
+    </div>
+
+
+    <!-- ------------------------------------------------ SEPARATOR BETWEEN CALCULATOR AND GUIDE ------------------------------------------------ -->
+    <div class="guide-separator"></div>
+
+    <!-- USER GUIDE -->
+    <section class="user-guide" id="user-guide">
+
+        <header class="guide-header">
+            <h1>User Guide</h1>
+            <p>
+                The following guide will explain all the features of this calculator.
+            </p>
+        </header>
+
+        <!-- INDEX -->
+        <nav class="guide-index">
+            <h2>Index</h2>
+
+            <div class="guide-index-grid">
+                <a href="#guide-introduction">1. Introduction</a>
+                <a href="#guide-selectors">2. Calculator Selectors</a>
+                <a href="#guide-numbers">3. Numbers</a>
+                <a href="#guide-basic-operations">4. Basic Operations</a>
+                <a href="#guide-deletion">5. Deletion Buttons</a>
+                <a href="#guide-constants">6. User Constants</a>
+                <a href="#guide-powers">7. Powers</a>
+                <a href="#guide-logarithms">8. Logarithms</a>
+                <a href="#guide-trigonometry">9. Trigonometric Functions</a>
+                <a href="#guide-advanced-only" class="guide-advanced-only-link">10. Advanced-only Buttons</a>
+                <a href="#guide-visual-buttons">11. Other Visual Buttons</a>
+                <a href="#guide-other-functions">12. Other Functions</a>
+            </div>
+        </nav>
+
+        <article class="guide-section" id="guide-introduction">
+            <h2>1. Introduction</h2>
+            <p>This is a complex scientific calculator, capable of solving everything from the most basic to the most advanced operations in general mathematics 
+                (algebra, mathematical analysis, applied mathematics, etc).</p>
+            <p>All functions and operations (except lcm(), gcd(), res(), and base()) support complex numbers. 
+                In some cases, an operation may yield more than one result or an infinite number of results; in these cases, the calculator will display only the main result.</p>
+            <p>This calculator has two operating modes: Calculate and Advanced. 
+                The operation of each mode is explained in more detail in the “Mode” section (The next section) </p>
+            
+
+        </article>
+
+        <!-- 2. SELECTORS -->
+        <article class="guide-section" id="guide-selectors">
+            <h2>2. Calculator Selectors</h2>
+
+            <div class="guide-subsection">
+                <h3>Mode</h3>
+                <p>
+                    <p>Allows you to select the calculator's operating mode. Each mode provides access to different buttons and operations.<br> 
+                    To select a mode, go to the selector at the bottom left of the display, where it says “Mode:”, click there and select the operating mode you need.</p>
+
+                    <p> There are 2 modes: Calculate and Advanced. Some buttons only works in Calculate Mode, others only in Advanced Mode and the rest work in all modes. </p>
+
+                    <p>
+                        The "Calculate" mode allows you to calculate and express a numeric result, the Advanced mode allows you to work with expressions and express
+                        results in a symbolic form (for example: if you press 2π, result will be 2π and not 6.28318530717959).
+                    </p>
+                    <p>
+                        When you write an expression using x, y or z, this constants works as variables in this mode,
+                        so if you write 2x + 4 and press =, the result will be 2x + 4.
+                    </p> 
+                    <p>
+                        That expression can be stored in the user constants or with "Ans" for make calculus operations like derivate or integral. 
+                        When you switch the mode selector to "Calculate" and write the expression, the variable work as a constant, so it will<br> 
+                        be replaced for his stored value and thecalculator will make the operation.
+                    </p>
+
+                    The next table shows the working modes of each buttons:
+                    <table class="mode-table">
+                        <thead>
+                            <tr>
+                                <th>Button</th>
+                                <th>Calculate</th>
+                                <th>Advanced</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>1</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>2</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>3</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>4</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>5</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>6</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>7</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>8</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>9</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>π</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>e</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>j</td><td>✓</td><td>✓</td></tr>
+
+                            <tr><td>+</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>−</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>×</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>÷</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>(</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>)</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>.</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>%</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>Ans</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>=</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>DEL</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>AC</td><td>✓</td><td>✓</td></tr>
+
+                            <tr><td>res</td><td>✓</td><td>✗</td></tr>
+                            <tr><td>lcm</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>gcd</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>,</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>sin</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>cos</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>tan</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>sin⁻¹</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>cos⁻¹</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>tan⁻¹</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>logᵦ</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>ln</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>√x</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>x²</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>x⁻¹</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>xⁿ</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>×10ˣ</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>eⁿ</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>x!</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>|x|</td><td>✓</td><td>✓</td></tr>
+                            
+                            <tr><td>A</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>B</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>C</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>D</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>E</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>F</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>x</td><td>✓ (user constant)</td><td>✓ (symbolic variable)</td></tr>
+                            <tr><td>y</td><td>✓ (user constant)</td><td>✓ (symbolic variable)</td></tr>
+                            <tr><td>z</td><td>✓ (user constant)</td><td>✓ (symbolic variable)</td></tr>
+                            <tr><td>arg()</td><td>✓</td><td>✓</td></tr>
+
+                            <tr><td>Derivative <br>(df/dx)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>Undefined Integral<br> (∫f dx)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>Defined Integral<br> (ₐ∫ᵇ f dx)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>Summation<br> (Σ)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>Product<br> (Π)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>Limit<br> (lim)</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>∞</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>equa</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>base</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>taylor</td><td>✗</td><td>✓</td></tr>
+
+                            <tr><td>unit step</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>dirac delta</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>ramp</td><td>✓</td><td>✓</td></tr>
+                            <tr><td>fourier transform</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>laplace transform</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>inv fourier transform</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>inv laplace transform</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>unit pulse</td><td>✓</td><td>✓</td></tr>
+                            
+                        </tbody>
+                    </table>
+                </p>
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Store Constants</h3>
+                <p>
+                    Allows you to store and manage custom constants that can be used in subsequent calculations. The result of the previous calculation (Ans) stores in a constant.<br>
+                    The constants values are showing in the constants panel, in the right size of the calculator<br>
+                </p>
+                <p>
+                    To store a value in a constant, use the selector in the lower-right corner of the display, then select the option to save the value to the desired constant.<br>
+                    When you select an option, the calculator takes the value stored in Ans (the last calculated result) and stores it in the selected constant. The value can be a number or a expression<br>
+                    Example 1: If you select "Store A" and Ans = 5, 5 will be stored in A, so when you insert A the result will be 5<br>
+                    Example 2: If you select "Store B" and Ans = x² + y, x² + y will be stored in B (See the function fun())
+                </p>
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Other Functions</h3>
+                <p>
+                    Provides access to additional mathematical functions that are not available directly on the main keypad.<br>
+                    This selector is located at the top right of the display; when you select a function, it will appear on the display.
+                </p>
+            </div>
+        </article>
+
+        <!-- 3. NUMBERS -->
+        <article class="guide-section" id="guide-numbers">
+            <h2>3. Numbers</h2>
+
+            <p>These buttons allow you to enter numbers and mathematical constants into the display.</p>
+
+            <ul>
+                <li><strong>0 - 9:</strong> Enter numerical digits.</li>
+                <li><strong>π:</strong> Inserts the mathematical constant pi.</li>
+                <li><strong>e:</strong> Inserts Euler's number. Also can be use for scientific notation</li>
+                <li>
+                    <strong>E:</strong> 
+                    Inserts Euler's number. 
+                    Also can be use for scientific notation and for hexadecimal numbers. 
+                    (see the base() button in the <a class="guide-advanced-only-link" href="#guide-advanced-only">guide-advanced-only</a> section)<br>
+                    Example: If you write 2e2 or 2E2, the expression will transform into 2×10²
+                </li>
+                <li><strong>j:</strong> Inserts the imaginary unit.</li>
+                <li><strong>Decimal separator (.):</strong> Inserts a decimal separator.</li>
+                <li><strong>Ans:</strong> Retrieves the result of the previous calculation.</li>
+            </ul>
+        </article>
+
+        <!-- 4. BASIC OPERATIONS -->
+        <article class="guide-section" id="guide-basic-operations">
+            <h2>4. Basic Operations</h2>
+
+            <ul>
+                <li><strong>+:</strong> Performs addition.</li>
+                <li><strong>−:</strong> Performs subtraction.</li>
+                <li><strong>×:</strong> Performs multiplication.</li>
+                <li><strong>÷:</strong> Performs division.</li>
+                <li><strong>%:</strong> Performs percentage calculations.</li>
+                <li><strong>( ):</strong> Groups expressions and defines calculation priority.</li>
+                <li><strong>=:</strong> Evaluates the entered expression.</li>
+            </ul>
+        </article>
+
+        <!-- 4. DELETION BUTTONS -->
+        <article class="guide-section" id="guide-deletion">
+            <h2>5. Deletion Buttons</h2>
+
+            <ul>
+                <li><strong>DEL:</strong> Deletes the last entered element.</li>
+                <li><strong>AC:</strong> Clears the entire display.</li>
+            </ul>
+        </article>
+
+        <!-- 6. USER CONSTANTS -->
+        <article class="guide-section" id="guide-constants">
+            <h2>6. User Constants</h2>
+
+            <p>
+                The calculator allows you to store custom values
+                and use them in different mathematical expressions.
+            </p>
+
+            <ul>
+                <li><strong>A, B, C, D, F:</strong> Custom constants. They can be use for store numbers and mathematical expression</li>
+                <li><strong>x, y, z:</strong> Custom mathematical variables. They can be use as constants for store numbers and mathematical expression, or variables in the Advanced Mode</li>
+            </ul>
+
+            <p>
+                To store a constant, use the Constants selector
+                and follow the available options.
+            </p>
+
+            <p>
+                Stored values can also be viewed in the
+                constants panel located next to the calculator.
+            </p>
+        </article>
+
+        <!-- 7. POWERS -->
+        <article class="guide-section" id="guide-powers">
+            <h2>7. Powers</h2>
+
+            <ul>
+                <li><strong>x²:</strong> Raises a number to the second power.</li>
+                <li><strong>x⁻¹:</strong> Calculates the multiplicative inverse.</li>
+                <li><strong>√x:</strong> Calculates the square root.</li>
+                <li><strong>xⁿ:</strong> Raises a number to an arbitrary power.</li>
+                <li><strong>eⁿ:</strong> Calculates the exponential function with base e.</li>
+            </ul>
+        </article>
+
+        <!-- 8. LOGARITHMS -->
+        <article class="guide-section" id="guide-logarithms">
+            <h2>8. Logarithms</h2>
+
+            <p>
+                These operations allow you to calculate logarithms
+                using different bases.
+            </p>
+
+            <ul>
+                <li><strong>ln(x):</strong> Calculates the natural logarithm (base e).</li>
+                <li>
+                    <strong>logₐ(x):</strong> 
+                    Calculates a logarithm with an given base.<br>
+                    Example: log₂(32) = 5
+                </li>
+            </ul>
+        </article>
+
+        <!-- 9. TRIGONOMETRIC FUNCTIONS -->
+        <article class="guide-section" id="guide-trigonometry">
+            <h2>9. Trigonometric Functions</h2>
+
+            <p>
+                The calculator supports trigonometric operations
+                and their inverse functions. The default arguments must be in radians and can be complex numbers.
+            </p>
+
+            <ul>
+                <li><strong>sin(x):</strong> Sine.</li>
+                <li><strong>cos(x):</strong> Cosine.</li>
+                <li><strong>tan(x):</strong> Tangent.</li>
+                <li><strong>sin⁻¹(x):</strong> Arcsine.</li>
+                <li><strong>cos⁻¹(x):</strong> Arccosine.</li>
+                <li><strong>tan⁻¹(x):</strong> Arctangent.</li>
+            </ul>
+        </article>
+
+        <!-- 10. ADVANCED-ONLY -->
+        <article class="guide-section" id="guide-advanced-only">
+            <h2>10. Advanced-only Buttons</h2>
+            <p>These operations are represented with red buttons</p>
+            <ul>
+                <li>
+                    <strong>lim:</strong> Calculates the limit of a function
+                    as a variable approaches a specified value.
+                </li>
+                <li>
+                    <strong>df/dx:</strong> Calculates the derivative of a function.
+                </li>
+                <li>
+                    <strong>∫f dx:</strong> Calculates the primitive (undefined integral) of a function.
+                </li>
+                <li>
+                    <strong>ₐ∫ᵇ f dx:</strong> Calculates the defined integral of a function.
+                </li>
+                <li>
+                    <strong>∞:</strong> Inserts the infinity symbol into mathematical expressions.
+                </li>
+                <li>
+                    <strong>Summation (Σ):</strong> Calculate the finite or infinite sum of the sequence.
+                </li>
+                <li>
+                    <strong>Product (∏):</strong> Calculate the finite or infinite product of the sequence.
+                </li>
+                <li>
+                    <strong>base(num, input base, output base)</strong>
+                    Convert a number from a input base to a output base. The bases can be 2 to 16, including intermediate bases. If the 3º argument is not given, the output base is 10<br>
+                    IMPORTANT: This function does not respect the order of operations.<br>
+                    Example 1: base(1011, 2, 10) = 11<br>
+                    Example 2: base(1011, 2) = 11<br>
+                    Example 3: base(AE, 16, 2) = 10101110<br>
+                    Example 4: base(11010, 2, 6) = 42<br>
+                </li>
+                <li>
+                    <strong>equa(1º expression, 2º expression):</strong> 
+                    Solves an equation. The arguments corresponds to the equation written as 1º expression = 2º expression. Returns all the solutions between []
+                    Example 1: equa(x² -3x + 2, 0) = [1, 2]
+                </li>
+                <li>
+                    <strong>taylor(function, variable, center, nº terms):</strong> 
+                    Calculates the taylor serie. The result is expressed in terms of powers of (x - center)^n.<br>
+                    Example: taylor(√x, x, 1, 4) = 1/2 + x/2 - [(x-1)^2]/8 + [(x-1)^3]/16
+                </li>
+            </ul>
+        </article>
+
+        <!-- 11. OTHER VISUAL BUTTONS -->
+        <article class="guide-section" id="guide-visual-buttons">
+            <h2>11. Other Visual Buttons</h2>
+
+            <p>This section explains the additional keypad buttons that are not covered in the previous categories.</p>
+
+            <!-- Add explanations for the remaining buttons here. -->
+            <ul>
+                <li>
+                    <strong>×10ˣ:</strong>
+                    A fast way for write a number in scientific notation
+                </li>
+                <li>
+                    <strong>text comma (,):</strong>
+                    The text comma is for separate function arguments.<br>
+                    Example: logₐ(2, 32)
+                </li>
+                <li>
+                    <strong>|x|:</strong>
+                    Calculate the absolute value of a real or complex number
+                </li>
+                <li>
+                    <strong>arg(x)</strong>
+                    Calculate the angle of a complex number
+                </li>
+                <li>
+                    <strong>x!:</strong>
+                    Calculate the factorial of a complex number.
+                </li>
+                <li>
+                    <strong>lcm(a, b):</strong> Calculate the least common multiple of the given integers or real numbers.<br>
+                    Example: lcm(4, 6) = 12
+                </li>
+                <li>
+                    <strong>gcd(a, b):</strong> Calculate the greatest common divisor of the given integers or real numbers.<br>
+                    Example: gcd(120, 18) = 6
+                </li>
+                <li>
+                    <strong>res(dividend, divisor):</strong> Calculate the remainder of a integer division. Receives 2 integer arguments, if an argument is 
+                    a real number, res() will process it as integer<br>
+                    Example: res(30, 4) = 2
+                </li>
+                
+            </ul>
+
+        </article>
+
+        <!-- 12. OTHER FUNCTIONS -->
+        <article class="guide-section" id="guide-other-functions">
+            <h2>12. Other Functions</h2>
+
+            <p>
+                The Other Functions selector provides access to additional mathematical tools and functions. 
+                Selecting a function automatically inserts its expression into the display.
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Unit Step:</strong>
+                    Represents the unit step function, also called theta function θ(x). Receives a real number
+                </li>
+                <li>
+                    <strong>Dirac Delta:</strong>
+                    Represents the Dirac delta function δ(x). Receives a real number
+                </li>
+                <li>
+                    <strong>Ramp Function:</strong>
+                    Represents the ramp function ramp(x). Receives a real number
+                </li>
+                <li>
+                    <strong>Unit Pulse:</strong>
+                    Represents the unit pulse function pulse(x). Receives a real number
+                </li>
+                <li>
+                    <strong>Fourier Transform(function, time_variable, frequency_variable):</strong>
+                    Calculates the Fourier transform of a function. The order of arguments is (function, function variable, result variable)<br>
+                    Example: fourier(θ(x) * e^(-x), x, y) = 1/(2πjy + 1)
+                </li>
+                <li>
+                    <strong>Laplace Transform(function, time_variable, s_variable):</strong>
+                    Calculates the Laplace transform of a function. The order of arguments is (function, function variable, result variable)<br>
+                    Example: laplace(θ(x), x, y) = 1/y
+                </li>
+                <li>
+                    <strong>Inv Fourier Transform(function, frequency_variable, time_variable):</strong>
+                    Calculates the Inverse Fourier transform of a function. The order of arguments is (function, function variable, result variable)<br>
+                    Example: invFourier(2π*δ(2πy - 1), y, x) = e^jx
+                </li>
+                <li>
+                    <strong>Inv Laplace Transform(function, s_variable, time_variable):</strong>
+                    Calculates the Inverse Laplace transform of a function. The order of arguments is (function, function variable, result variable)<br>
+                    Example: laplace(1/(y+2), y, x) = θ(x)*e^(-2x)
+                </li>
+            </ul>
+        </article>
+
+    </section>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>
