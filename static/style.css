@@ -28,7 +28,7 @@ body {
 
 
 /* =========================
-   CALCULADORA
+   CALCULATOR
 ========================= */
 .calculator-layout {
     display: flex;
@@ -39,8 +39,21 @@ body {
     margin: 0 auto;
 }
 
-/* Panel de constantes */
+.calculator {
+    width: 500px;
+    max-width: 500px;
 
+    padding: 15px;
+
+    background-color: #202020;
+
+    border: 1px solid #444;
+    border-radius: 12px;
+}
+
+/* =========================
+   CONSTANTS PANEL
+========================= */
 .constants-panel {
     width: 500px;
     padding: 15px;
@@ -87,10 +100,10 @@ body {
 .constant-divider {
     height: 1px;
     background-color: #ccc;
-    margin: 12px 0;
+    /*margin: 12px 0;*/
 }
 
-/* Adaptación para pantallas pequeñas */
+/* Adaptation for small screens */
 
 @media (max-width: 650px) {
     .calculator-layout {
@@ -104,30 +117,14 @@ body {
     }
 }
 
-.calculator {
-    width: 500px;
-    max-width: 500px;
-
-    padding: 15px;
-
-    background-color: #202020;
-
-    border: 1px solid #444;
-    border-radius: 12px;
-}
-
-
 /* =========================
    HEADER
 ========================= */
-
 .calculator-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     gap: 10px;
-
     margin-bottom: 10px;
 }
 
@@ -192,6 +189,10 @@ body {
 /* =========================
    MATH-FIELD
 ========================= */
+math-field {
+    --contains-highlight-background-color: transparent;
+    --contains-highlight-color: black;
+}
 
 math-field::part(virtual-keyboard-toggle) {
     display: none;
@@ -218,7 +219,6 @@ math-field::part(menu-toggle) {
     display: flex;
     align-items: center;
     gap: 10px;
-    
 }
 
 .mode-container select, .store-container select {
@@ -234,7 +234,6 @@ math-field::part(menu-toggle) {
     display: flex;
     align-items: center;
     gap: 10px;
-    
 }
 
 .store-menu {
@@ -277,7 +276,6 @@ math-field::part(menu-toggle) {
 
 .store-menu[open] .store-menu-content {
     display: flex;
-
 }
 
 .store-menu-content button {
@@ -294,9 +292,35 @@ math-field::part(menu-toggle) {
 }
 
 /* =========================
+    CURSOR ARROWS
+========================= */
+.cursor-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cursor-controls button {
+    background-color: #1a29b3;
+    color: #ffffff;
+    border: 1px solid #7f7e7e;
+    border-radius: 5px;
+    width: 31px;
+    height: 28px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+
+.cursor-controls button:hover {
+    background-color: #48a5ec;
+}
+
+/* =========================
     OTHER FUNCTIONS
 ========================= */
-
 .other-functions-menu {
     position: relative;
     display: inline-block;
@@ -358,10 +382,10 @@ math-field::part(menu-toggle) {
     margin-left: 15px;
     font-weight: bold;
 }
-/* =========================
-   TECLADO
-========================= */
 
+/* =========================
+   BUTTONS GRID
+========================= */
 .buttons-grid {
     display: grid;
 
@@ -403,8 +427,6 @@ math-field::part(menu-toggle) {
     font-family: "Cambria", "STIX Two Math", "Times New Roman", serif;
 }
 
-/* Botones de funciones */
-
 .calculator-button.gray-color {
     background-color: #615F5F;
 }
@@ -413,8 +435,7 @@ math-field::part(menu-toggle) {
     background-color: #777474;
 }
 
-
-/* Botones AC y DEL */
+/* Buttons AC and DEL */
 
 .calculator-button.special {
     background-color: #B36B24;
@@ -431,18 +452,14 @@ math-field::part(menu-toggle) {
 .calculator-button.red-color:hover{
     background-color: #e65c52bb;
 }
-/* Botón igual */
 
 .calculator-button.equals {
-    /*background-color: #615F5F;*/
     font-weight: bold;
 }
 
-
 /* =========================
-   FOOTER
+   CALCULATOR FOOTER
 ========================= */
-
 .calculator-footer {
     margin-top: 12px;
 
@@ -450,38 +467,9 @@ math-field::part(menu-toggle) {
     color: #AAAAAA;
 }
 
-
 /* =========================
-   TABLETS
-========================= 
-
-@media (max-width: 600px) {
-
-    body {
-        padding: 10px;
-        align-items: flex-start;
-    }
-
-    .calculator {
-        max-width: 490px;
-        padding: 12px;
-    }
-
-    .calculator-button {
-        height: 45px;
-        font-size: 14px;
-    }
-
-    .calculator-header h1 {
-        font-size: 15px;
-    }
-
-}
-*/
-/* =========================
-   CONTENEDOR PRINCIPAL
+   MAIN CONTAINER
 ========================= */
-
 .page-container {
     width: 100%;
     max-width: 490px;
@@ -494,25 +482,20 @@ math-field::part(menu-toggle) {
 
 /* =========================
    CONSTANTES
-========================= */
-
+========================= 
 .constants-grid {
     display: grid;
-
     grid-template-columns: repeat(3, minmax(0, 1fr));
-
     gap: 12px;
 }
-
+*/
 
 /* =========================
    FUNCIONES
-========================= */
-
+========================= 
 .functions-container {
     display: flex;
     flex-direction: column;
-
     gap: 12px;
 }
 
@@ -543,7 +526,6 @@ html {
 }
 
 /* Header */
-
 .guide-header {
     margin-bottom: 35px;
 }
@@ -563,7 +545,6 @@ html {
 }
 
 /* Index */
-
 .guide-index {
     margin-bottom: 45px;
 }
@@ -677,7 +658,6 @@ html {
 }
 
 /* Inline code and mathematical symbols */
-
 .user-guide code {
     font-family: Consolas, monospace;
     font-size: 0.92em;
@@ -685,240 +665,3 @@ html {
     padding: 2px 5px;
     border-radius: 3px;
 }
-
-/* Responsive layout 
-
-@media (max-width: 600px) {
-    .user-guide {
-        padding: 25px 18px 45px;
-    }
-
-    .guide-header h2 {
-        font-size: 25px;
-    }
-
-    .guide-section h3 {
-        font-size: 20px;
-    }
-}
-
-
-
-/* =========================
-   RESPONSIVE
-========================= 
-
-@media (max-width: 380px) {
-    .configuration-panel {
-        padding: 10px;
-    }
-
-    .constants-grid {
-        gap: 8px;
-    }
-
-    .configuration-field input {
-        padding: 7px;
-        font-size: 12px;
-    }
-
-}
-/* =========================
-   CELULARES
-========================= 
-@media (max-width: 380px) {
-    body {
-        padding: 5px;
-    }
-
-    .calculator {
-        padding: 8px;
-    }
-
-    .buttons-grid {
-        gap: 4px;
-    }
-
-    .calculator-button {
-        height: 41px;
-        font-size: 12px;
-    }
-
-    .expression {
-        font-size: 15px;
-        background: none;
-        border: none;
-        outline: none;
-        background-color: var(--display-color);
-        
-    }
-
-    .result {
-        font-size: 22px;
-    }
-
-}
-*/
-
-/* =========================
-   RESPONSIVE FIXES
-========================= 
-
-html,
-body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
-@media (max-width: 600px) {
-
-    body {
-        padding: 8px;
-        align-items: flex-start;
-    }
-
-    .calculator-layout {
-        width: 100%;
-        max-width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 15px;
-    }
-
-    .page-container {
-        width: 100%;
-        max-width: 100%;
-        gap: 15px;
-    }
-
-    .calculator {
-        width: 100%;
-        max-width: 100%;
-        padding: 10px;
-    }
-
-    .constants-panel {
-        width: 100%;
-        max-width: 100%;
-        margin-left: 0;
-    }
-
-    .options-container {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .mode-container,
-    .store-container {
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .mode-container select,
-    .store-container select {
-        max-width: 100%;
-    }
-
-    .buttons-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 5px;
-    }
-
-    .calculator-button {
-        width: 100%;
-        min-width: 0;
-        height: clamp(38px, 10vw, 45px);
-        padding: 2px;
-        font-size: clamp(12px, 3.5vw, 16px);
-    }
-
-    .calculator-header h1 {
-        font-size: 15px;
-    }
-
-    .display-container {
-        min-width: 0;
-        width: 100%;
-    }
-
-    .expression,
-    .result {
-        min-width: 0;
-        max-width: 100%;
-        font-size: clamp(15px, 4vw, 19px);
-    }
-
-    .constants-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .constant-item {
-        min-width: 0;
-        gap: 5px;
-        margin-bottom: 12px;
-    }
-
-    .constant-item math-field {
-        min-width: 0;
-        width: 100%;
-        font-size: 16px;
-    }
-
-    .user-guide {
-        width: 100%;
-        max-width: 100%;
-        margin-left: 0;
-        padding: 20px 8px 40px;
-    }
-
-    .guide-subsection table {
-        width: 100%;
-        table-layout: auto;
-    }
-
-    .guide-subsection table th,
-    .guide-subsection table td {
-        padding: 6px 5px;
-        overflow-wrap: anywhere;
-    }
-}
-
-@media (max-width: 380px) {
-
-    body {
-        padding: 5px;
-    }
-
-    .calculator {
-        padding: 8px;
-    }
-
-    .buttons-grid {
-        gap: 4px;
-    }
-
-    .calculator-button {
-        height: 39px;
-        font-size: 12px;
-    }
-
-    .options-container {
-        font-size: 13px;
-    }
-
-    .guide-header h2 {
-        font-size: 22px;
-    }
-
-    .guide-section h2 {
-        font-size: 20px;
-    }
-
-    .guide-section h3 {
-        font-size: 18px;
-    }
-}
-
-*/

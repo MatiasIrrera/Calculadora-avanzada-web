@@ -111,12 +111,12 @@ class CalculatorDisplay {
 const BUTTON_MATRIX = [
         ["lim_x→x₀", "df/dx","∫f dx", "ₐ∫ᵇ f dx", "∞"],
         ["Σaₙ", "∏aₙ", "equa", "base", "taylor"],
-        [",", "logᵦ", "ln", "|x|", "arg"],
-        ["eⁿ", "x!", "sin", "cos", "tan"],
-        ["gcd", "lcm", "sin⁻¹", "cos⁻¹", "tan⁻¹" ],
-        ["res", "×10ˣ", "x", "y", "z"],
-        ["x⁻¹" , "xⁿ", "A", "B", "C",],
-        ["√x", "x²", "D", "E", "F"],
+        ["x!", "logᵦ", "ln", "|x|", "arg"],
+        ["gcd", "lcm", "sin", "cos", "tan"],
+        ["res", "eⁿ", "sin⁻¹", "cos⁻¹", "tan⁻¹" ],
+        ["x⁻¹" , "xⁿ", "x", "y", "z"],
+        ["√x", "x²", "A", "B", "C",],
+        [",", "×10ˣ", "D", "E", "F"],
         ["DEL", "AC","π", "e", "j"],
         ["(", ")", "7", "8", "9"],
         ["÷", "×", "4", "5", "6"],
@@ -124,25 +124,24 @@ const BUTTON_MATRIX = [
         ["%", "=", "0", ".", "Ans"],
     ]
 
-// ELEMENTS
-const expressionDisplay = document.getElementById("expression");
-const resultDisplay = document.getElementById("result");
-const buttonsContainer = document.getElementById("buttons");
-const modeSelect = document.getElementById("mode");
-const otherFunctionsMenu = document.querySelector(".other-functions-menu");
-/*const statusDisplay = document.getElementById("status");*/
-
-//const copyButton = document.getElementById("copy-result");
-//const pasteButton = document.getElementById("paste-operation");
-
-const display = new CalculatorDisplay(expressionDisplay, resultDisplay);
-
 let buttonsData = []; //Save all the loaded buttons
 let otherFunctionsData = []
 
-// EXPRESSION DISPLAY CONFIGURATION
+// MODE SELECTOR ELEMENT
+const modeSelect = document.getElementById("mode");
+
+// =========================
+// DISPLAY
+// =========================
+const expressionDisplay = document.getElementById("expression");
+const resultDisplay = document.getElementById("result");
+const display = new CalculatorDisplay(expressionDisplay, resultDisplay);
+
 // Desactiva los comandos de calculos en linea
 expressionDisplay.inlineShortcuts = {};
+
+// Evita que se pegue un texto en el display
+expressionDisplay.addEventListener('paste', e => e.preventDefault());
 
 /*
 // HIDE RED BUTTONS
@@ -160,64 +159,11 @@ modeSelect.addEventListener("change", () => {
 })
 */
 
-// STORE CONSTANTS
-
 // =========================
-// GUARDAR CONSTANTE EN LOCALSTORAGE
+// BUTTONS AND FUNCTIONS
 // =========================
-function setConstant(name, value) {
-    const constants_name = ["A", "B", "C", "D", "E", "F"]
-    const variables_name = ["x", "y", "z"]
-
-    if (constants_name.includes(name) || variables_name.includes(name))
-        localStorage.setItem(name, value)
-
-    updateConstantsPanel();
-    
-}
-// =========================
-// LEER CONSTANTES DESDE LOCALSTORAGE
-// =========================
-function getConstant(name) {
-    let value
-
-    const constants_name = ["A", "B", "C", "D", "E", "F", "x", "y", "z", "ans"]
-    if (constants_name.includes(name))
-    {
-        if(localStorage.getItem(name) == null)
-            value = "0";
-        else
-            value = localStorage.getItem(name);
-    }    
-    return value
-}
-
-// ESTADO
-function setStatus(message) {
-    //statusDisplay.textContent = message;
-    console.log(message)
-}
-
-// =========================
-// INICIALIZACIÓN
-// =========================
-
-document.addEventListener("DOMContentLoaded", async () => {
-    await loadButtons();
-    renderButtons();
-    await loadOtherFunctions();
-    initializeOtherFunctions();
-
-    display.initialize()
-    display.focus()
-
-    updateConstantsPanel();
-    last_result = "0"
-});
-
-// =========================
-// CARGAR BOTONES DESDE SQL
-// =========================
+const buttonsContainer = document.getElementById("buttons");
+const otherFunctionsMenu = document.querySelector(".other-functions-menu");
 
 async function loadButtons() {
     try {
@@ -250,9 +196,8 @@ async function loadOtherFunctions() {
     }
 }
 
-// =========================
+
 // CONSTRUIR TECLADO
-// =========================
 function renderButtons() {
     buttonsContainer.innerHTML = "";
 
@@ -281,7 +226,10 @@ function renderButtons() {
                 button.style.fontSize = "30px";
 
             if (buttonLabel == "÷")
-                button.style.fontSize = "30px";
+                button.style.fontSize = "22px";
+
+            if (buttonLabel == "+")
+                button.style.fontSize = "22px";
             
             if (buttonLabel === "AC" || buttonLabel === "DEL")
                 button.classList.add("special");
@@ -300,10 +248,8 @@ function renderButtons() {
         });
     });
 }
-// =========================
-// MANEJAR BOTONES
-// =========================
 
+// MANEJAR BOTONES
 function handleButton(label, buttonData) {
     const currentMode = modeSelect.value;
     if (!buttonData) {
@@ -384,15 +330,111 @@ function handleOtherFunction(func){
 }
 
 // =========================
-// BORRAR ÚLTIMO CARÁCTER
+// CURSOR BUTTONS
 // =========================
+const cursorLeft = document.getElementById("cursor-left");
+const cursorRight = document.getElementById("cursor-right");
+
+cursorLeft.addEventListener("mousedown", e => e.preventDefault());
+cursorRight.addEventListener("mousedown", e => e.preventDefault());
+
+cursorLeft.addEventListener("click", () => {
+    expressionDisplay.executeCommand("moveToPreviousChar");
+});
+
+cursorRight.addEventListener("click", () => {
+    expressionDisplay.executeCommand("moveToNextChar");
+});
+
+// =========================
+// CONSTANTS
+// =========================
+
+// SAVE CONSTANT IN LOCALSTORAGE
+function setConstant(name, value) {
+    const constants_name = ["A", "B", "C", "D", "E", "F"]
+    const variables_name = ["x", "y", "z"]
+
+    if (constants_name.includes(name) || variables_name.includes(name))
+        localStorage.setItem(name, value)
+
+    updateConstantsPanel();
+    
+}
+
+// READ CONSTANT IN LOCALSTORAGE
+function getConstant(name) {
+    let value
+
+    const constants_name = ["A", "B", "C", "D", "E", "F", "x", "y", "z", "ans"]
+    if (constants_name.includes(name))
+    {
+        if(localStorage.getItem(name) == null)
+            value = "0";
+        else
+            value = localStorage.getItem(name);
+    }    
+    return value
+}
+
+
+// LISTENER TO SAVE CONSTANT
+document.querySelectorAll("[data-store-key]").forEach(button => {
+
+    button.addEventListener("click", () => {
+        const constantName = button.dataset.storeKey;
+        
+        //console.log(`Se guardo en ${constantName}`);
+        setConstant(constantName, last_result)
+        document.querySelector(".store-menu").removeAttribute('open');
+    });
+
+});
+
+// UPDATE CONSTANTS
+function updateConstantsPanel() {
+
+    const constants = ["A", "B", "C", "D", "F", "x", "y", "z"];
+
+    constants.forEach(name => {
+        const field = document.getElementById(`constant-${name}`);
+        if (!field)
+            return;
+
+        const value = getConstant(name);
+        field.value = value ?? "";
+    });
+}
+
+// ESTADO
+function setStatus(message) {
+    //statusDisplay.textContent = message;
+    //console.log(message)
+}
+
+// =========================
+// INITIALIZATION
+// =========================
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadButtons();
+    renderButtons();
+    await loadOtherFunctions();
+    initializeOtherFunctions();
+
+    display.initialize()
+    display.focus()
+
+    updateConstantsPanel();
+    last_result = "0"
+});
+
 
 function deleteLastCharacter() {
     display.delete()
-
 }
+
 // =========================
-// LIMPIAR CALCULADORA
+// COMMUNICATION WITH SERVER
 // =========================
 async function clearCalculator() {
     display.clear();
@@ -415,7 +457,7 @@ async function calculate() {
     if (!latex.trim())
         return;
 
-    console.log(latex);
+    //console.log(latex);
     setStatus("Calculating...");
 
     const constants = {};
@@ -451,6 +493,7 @@ async function calculate() {
     }
 }
 
+// GET LAST ANSWER
 async function getAns() {
     const response = await fetch("/api/get_ans");
     if (!response.ok)
@@ -460,11 +503,9 @@ async function getAns() {
     last_result = data.ans;
 }
 
-// Evita que se pegue un texto en el display
-expressionDisplay.addEventListener('paste', e => e.preventDefault());
 
 // =========================
-// TECLADO FÍSICO
+// FISIC KEYBOARD
 // =========================
 document.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === "=") {
@@ -477,47 +518,3 @@ document.addEventListener("keydown", event => {
     //}
 });
 
-// =========================
-// ALMACENAR CONSTANTE
-// =========================
-document.querySelectorAll("[data-store-key]").forEach(button => {
-
-    button.addEventListener("click", () => {
-        const constantName = button.dataset.storeKey;
-        
-        console.log(`Se guardo en ${constantName}`);
-        setConstant(constantName, last_result)
-        document.querySelector(".store-menu").removeAttribute('open');
-    });
-
-});
-
-// ACCIONES DE LOS BOTONES DE LAS OTRAS FUNCIONES
-/*
-document.querySelectorAll("[data-function]").forEach(button => {
-    button.addEventListener("click", event => {
-
-    otherFunctionsMenu.open = false;
-    display.focus();
-    });
-});
-
-document.addEventListener("click", event => {
-    otherFunctionsMenu.open = false;
-    display.focus();
-})
-*/
-// ACTUALIZAR PANEL DE CONSTANTES
-function updateConstantsPanel() {
-
-    const constants = ["A", "B", "C", "D", "F", "x", "y", "z"];
-
-    constants.forEach(name => {
-        const field = document.getElementById(`constant-${name}`);
-        if (!field)
-            return;
-
-        const value = getConstant(name);
-        field.value = value ?? "";
-    });
-}

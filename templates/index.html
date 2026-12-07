@@ -27,7 +27,7 @@
                 </header>
 
                 <section class="display-container">
-                    <math-field id="expression" class="expression"></math-field>
+                    <math-field id="expression" class="expression" math-virtual-keyboard-policy="manual"></math-field>
 
                     <math-field id="result" class="result" readonly></math-field>
                 </section>
@@ -42,6 +42,12 @@
                         </select>
                     </div>
                     
+                    <div class="cursor-controls">
+                        <button type="button" id="cursor-left" title="Move cursor left"> &#8592 </button>
+
+                        <button type="button" id="cursor-right" title="Move cursor right"> &#8594 </button>
+                    </div>
+
                     <div class="store-container">
                         <label>Store:</label>
                         <details class="store-menu">
@@ -169,6 +175,7 @@
                 In some cases, an operation may yield more than one result or an infinite number of results; in these cases, the calculator will display only the main result.</p>
             <p>This calculator has two operating modes: Calculate and Advanced. 
                 The operation of each mode is explained in more detail in the “Mode” section (The next section) </p>
+            <p>The blue buttons (arrows) are for moving the cursor on the display, especially when the user is working on small devices.</p>
             
 
         </article>
