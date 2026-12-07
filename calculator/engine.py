@@ -36,6 +36,7 @@ class CalculatorEngine:
             "e": sp.E,
             "E": sp.E,
             "j": sp.I,
+            "I": sp.I,
 
             "pol": self.phase,
 
@@ -48,6 +49,7 @@ class CalculatorEngine:
 
             #"ln": self.ln,
             "log": self.log_b,
+            "exp": sp.exp,
 
             "abs": sp.Abs,
             "sqrt": sp.sqrt,
@@ -106,7 +108,7 @@ class CalculatorEngine:
             original_text = "\\operatorname{\\mathrm{" + f"{operation_name}" + r"}}"
             expression = expression.replace(original_text, operation_name)
 
-        print(f"Expresion sin operatorname: {expression}")
+        #print(f"Expresion sin operatorname: {expression}")
         
         expression = expression.replace(r"\ln", r"\log_{e}")
         expression = expression.replace(r"\%", r"\cdot{0.01}")
@@ -120,12 +122,12 @@ class CalculatorEngine:
             expression = expression.replace(r"\cdot", "*")
             expression = expression.replace(r"\frac", "")
             expression = expression.replace("}{","/").replace("{","").replace("}","")
-            print(f"sin latex: {expression}")
+            #print(f"sin latex: {expression}")
 
         else:
             expression = str(parse_latex(expression)).strip()
 
-        print(f"Expression parseado: {expression}")
+        #print(f"Expression parseado: {expression}")
 
         if expression.startswith("fun(") and expression.endswith(")"):
             expression_replaced = expression[:4] + "'" + expression[4:-1] + "'" + ")"
@@ -284,7 +286,7 @@ class CalculatorEngine:
     @staticmethod
     def _format_number(value:float):
         "Format a float"
-        print(f"valor en format_number: {value}")
+        #print(f"valor en format_number: {value}")
         if value == 0:
             return "0"
 
@@ -292,7 +294,7 @@ class CalculatorEngine:
         # no mostramos .0.   
         if abs(value) >= 1e16 or abs(value) <= 1e-4:
             result = f"{value:.2e}"
-            print(f"numero en not.cientifica {result}")
+            #print(f"numero en not.cientifica {result}")
             return result
 
 
@@ -303,7 +305,7 @@ class CalculatorEngine:
 
         if abs(value - round(value)) == 0:
             result = str(int(round(value)))
-            print(f"numero :{result}")
+            #print(f"numero :{result}")
             return result
         # Limitamos la representación visual
         # para evitar cantidades absurdamente largas.
@@ -595,12 +597,11 @@ class CalculatorEngine:
         return result
     
 #########################################################################################################################################
+'''
 if __name__ == "__main__":
     
     calc = CalculatorEngine()
     expr = r"\operatorname{arg}\left(5\right)"
     result = calc.evaluate2(expr)
     print(result)
-    
-
-    
+'''    
