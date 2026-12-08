@@ -52,8 +52,10 @@ class CalculatorEngine:
             "exp": sp.exp,
 
             "abs": sp.Abs,
+            "Abs": sp.Abs,
             "sqrt": sp.sqrt,
             "factorial": sp.factorial,
+            "arg": sp.arg,
             "mcd": sp.igcd,
             "mcm": sp.ilcm,
             "base": self.baseOperation,
@@ -325,7 +327,7 @@ class CalculatorEngine:
     '''
             
     @staticmethod
-    def log_b(value, b):
+    def log_b(value, b = sp.E):
         if b != 0 and b != 1:
             result = sp.log(value, b)
             if str(result) != "zoo":
