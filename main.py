@@ -24,7 +24,7 @@ _lock = threading.Lock()
 
 # CREATE DATABASE IF NO EXISTS
 if database.isBaseEmpty():
-    print("Base de datos vacía")
+    #print("Base de datos vacía")
     database.createDatabase()
     database.insertAllButtons()
     database.insertAllFunctions()
@@ -106,11 +106,11 @@ def evaluate():
         #print(f"Expresión recibida: {expression}")
         result = engine.evaluate2(expression)
 
-        print(f"resultado: {result} y es de tipo {type(result)}")
+        #print(f"resultado: {result} y es de tipo {type(result)}")
 
         # Return math error if result is indeterminate
         if str(result).lower() == "nan":
-            print("El resultado es indeterminado")
+            #print("El resultado es indeterminado")
             return jsonify({"error": "Math Error"}), 400
 
         if str(result) == "[]":
@@ -118,7 +118,7 @@ def evaluate():
 
         result = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
 
-        print(f"resultado a mostrar en display: {result}")
+        #print(f"resultado a mostrar en display: {result}")
         
         return jsonify({"result": result})
 

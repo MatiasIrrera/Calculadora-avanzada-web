@@ -116,7 +116,7 @@ def insertAllButtons():
         ('Σ', '\\sum_{x=0}^{\\placeholder{}}\\left(\\placeholder{}\\right)', 0, 1),
         ('∏', '\\prod_{x=1}^{\\placeholder{}}\\left(\\placeholder{}\\right)', 0, 1),
         ('equa', '\\operatorname{equa}\\left(\\placeholder{}\\right)', 0, 1),
-        ('base', '\\operatorname{base}\\left(\\placeholder{}\\right)', 0, 1),
+        ('baseN', '\\operatorname{baseN}\\left(\\placeholder{}\\right)', 0, 1),
         ('sin', '\\sin\\left(\\placeholder{}\\right)', 1, 1),
         ('cos', '\\cos\\left(\\placeholder{}\\right)', 1, 1),
         ('tan', '\\tan\\left(\\placeholder{}\\right)', 1, 1),
@@ -138,10 +138,10 @@ def insertAllButtons():
         ('logᵦ', '\\log_{\\placeholder{}}\\left(\\placeholder{}\\right)', 1, 1),
         ('x⁻¹', '\\frac{1}{\\placeholder{}}', 1, 1),
         ('D', 'D', 1, 1),
-        ('E', 'E', 1, 1),
+        ('G', 'G', 1, 1),
         ('F', 'F', 1, 1),
         (',', ',', 1, 1),
-        ('res', '\\operatorname{res}\\left(\\placeholder{}\\right)', 1, 0),
+        ('rem', '\\operatorname{rem}\\left(\\placeholder{}\\right)', 1, 1),
         ('%', '\\%', 1, 1),
         ('gcd', '\\operatorname{gcd}\\left(\\placeholder{}\\right)', 1, 1),
         ('lcm', '\\operatorname{lcm}\\left(\\placeholder{}\\right)', 1, 1),
@@ -174,7 +174,7 @@ def insertAllButtons():
         ('∞', '\\infty', 0, 1),
         ('lim_x→x₀', '\\lim_{\\placeholder{}\\to\\placeholder{}}\\left(\\placeholder{}\\right)', 0, 1),
         ('arg', '\\operatorname{arg}\\left(\\placeholder{}\\right)', 1, 1),
-        ('fun', '\\operatorname{fun}\\left(\\placeholder{}\\right)', 1, 0),
+        ('dx', 'dx', 0, 1),
         ('taylor', '\\operatorname{taylor}\\left(\\placeholder{}\\right)', 0, 1)
     ]
 

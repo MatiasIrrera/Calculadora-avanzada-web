@@ -59,6 +59,7 @@
                                 <button type="button" data-store-key="C">Store C</button>
                                 <button type="button" data-store-key="D">Store D</button>
                                 <button type="button" data-store-key="F">Store F</button>
+                                <button type="button" data-store-key="G">Store G</button>
                                 <button type="button" data-store-key="x">Store x</button>
                                 <button type="button" data-store-key="y">Store y</button>
                                 <button type="button" data-store-key="z">Store z</button>
@@ -112,7 +113,11 @@
                 <math-field id="constant-F" read-only></math-field>
             </div>
 
-            <div class="constant-divider"></div>
+            <div class="constant-item">
+                <span>G</span>
+                <math-field id="constant-G" read-only></math-field>
+            </div> 
+            <!-- <div class="constant-divider"></div> -->
 
             <div class="constant-item">
                 <span>x</span>
@@ -171,7 +176,7 @@
             <h2>1. Introduction</h2>
             <p>This is a complex scientific calculator, capable of solving everything from the most basic to the most advanced operations in general mathematics 
                 (algebra, mathematical analysis, applied mathematics, etc).</p>
-            <p>All functions and operations (except lcm(), gcd(), res(), and base()) support complex numbers. 
+            <p>All functions and operations (except lcm(), gcd() and res()) support complex numbers. 
                 In some cases, an operation may yield more than one result or an infinite number of results; in these cases, the calculator will display only the main result.</p>
             <p>This calculator has two operating modes: Calculate and Advanced. 
                 The operation of each mode is explained in more detail in the “Mode” section (The next section) </p>
@@ -244,7 +249,7 @@
                             <tr><td>DEL</td><td>✓</td><td>✓</td></tr>
                             <tr><td>AC</td><td>✓</td><td>✓</td></tr>
 
-                            <tr><td>res</td><td>✓</td><td>✗</td></tr>
+                            <tr><td>rem</td><td>✓</td><td>✓</td></tr>
                             <tr><td>lcm</td><td>✓</td><td>✓</td></tr>
                             <tr><td>gcd</td><td>✓</td><td>✓</td></tr>
                             <tr><td>,</td><td>✓</td><td>✓</td></tr>
@@ -284,7 +289,7 @@
                             <tr><td>Limit<br> (lim)</td><td>✗</td><td>✓</td></tr>
                             <tr><td>∞</td><td>✗</td><td>✓</td></tr>
                             <tr><td>equa</td><td>✗</td><td>✓</td></tr>
-                            <tr><td>base</td><td>✗</td><td>✓</td></tr>
+                            <tr><td>dx</td><td>✗</td><td>✓</td></tr>
                             <tr><td>taylor</td><td>✗</td><td>✓</td></tr>
 
                             <tr><td>unit step</td><td>✓</td><td>✓</td></tr>
@@ -337,8 +342,8 @@
                 <li>
                     <strong>E:</strong> 
                     Inserts Euler's number. 
-                    Also can be use for scientific notation and for hexadecimal numbers. 
-                    (see the base() button in the <a class="guide-advanced-only-link" href="#guide-advanced-only">guide-advanced-only</a> section)<br>
+                    Also can be use for scientific notation. 
+                    <!-- (see the baseN() button in the <a class="guide-advanced-only-link" href="#guide-advanced-only">Advanced-only buttons</a> section)--><br>
                     Example: If you write 2e2 or 2E2, the expression will transform into 2×10²
                 </li>
                 <li><strong>j:</strong> Inserts the imaginary unit.</li>
@@ -476,13 +481,9 @@
                     <strong>Product (∏):</strong> Calculate the finite or infinite product of the sequence.
                 </li>
                 <li>
-                    <strong>base(num, input base, output base)</strong>
-                    Convert a number from a input base to a output base. The bases can be 2 to 16, including intermediate bases. If the 3º argument is not given, the output base is 10<br>
-                    IMPORTANT: This function does not respect the order of operations.<br>
-                    Example 1: base(1011, 2, 10) = 11<br>
-                    Example 2: base(1011, 2) = 11<br>
-                    Example 3: base(AE, 16, 2) = 10101110<br>
-                    Example 4: base(11010, 2, 6) = 42<br>
+                    <strong>dx:</strong>
+                    Differential of x. It is used in conjunction with the other advanced-only buttons, with the exception of the taylor button. You can delete the x and write dy or dz instead.
+                    
                 </li>
                 <li>
                     <strong>equa(1º expression, 2º expression):</strong> 
@@ -535,9 +536,9 @@
                     Example: gcd(120, 18) = 6
                 </li>
                 <li>
-                    <strong>res(dividend, divisor):</strong> Calculate the remainder of a integer division. Receives 2 integer arguments, if an argument is 
-                    a real number, res() will process it as integer<br>
-                    Example: res(30, 4) = 2
+                    <strong>rem(dividend, divisor):</strong> Calculate the remainder of a integer division. Receives 2 integer arguments, if an argument is 
+                    a real number, rem() will process it as integer<br>
+                    Example: rem(30, 4) = 2
                 </li>
                 
             </ul>

@@ -29,8 +29,8 @@ class CalculatorEngine:
             "B": 2,
             "C": 3,
             "D": 4,
-            #"E": 5,
             "F": 6,
+            "G": 7,
             
             "pi": sp.pi,
             "e": sp.E,
@@ -58,11 +58,11 @@ class CalculatorEngine:
             "arg": sp.arg,
             "mcd": sp.igcd,
             "mcm": sp.ilcm,
-            "base": self.baseOperation,
+            "baseN": self.baseNum,
     
             "equa": sp.Eq,
-            "res": self.res,
-            "fun": self.fun,
+            "rem": self.res,
+            #"fun": self.fun,
             "delta": self.diracDelta,
             "theta": sp.Heaviside,
             "ramp": self.ramp,
@@ -86,7 +86,7 @@ class CalculatorEngine:
         value = sp.sympify(value, locals=self.FUNCTIONS)
         #value = self.evaluate2(value)
     
-        if name in "ABCDF":
+        if name in "ABCDFG":
             self.FUNCTIONS[name] = value
 
         elif name in "xyz":
@@ -100,9 +100,9 @@ class CalculatorEngine:
             last_result = sp.sympify(self.last_numeric_result, locals=self.FUNCTIONS | self.math_vars,rational=True).doit()
 
             #expression = expression.replace("@", sp.latex(self.last_numeric_result))
-            expression = expression.replace("@", sp.latex(last_result, ln_notation=True, imaginary_unit='j'))
+            expression = expression.replace("@", f"({sp.latex(last_result, ln_notation=True, imaginary_unit='j')})")
 
-        for operation_name in ["res", "base", "gcd", "lcm", "arg", "fun", "equa", "ramp", "pulse", "fourier", "laplace", "invFourier", "invLaplace", "taylor"]:
+        for operation_name in ["rem", "baseN", "gcd", "lcm", "arg", "fun", "equa", "ramp", "pulse", "fourier", "laplace", "invFourier", "invLaplace", "taylor"]:
             original_text = "operatorname{\\mathrm{" + f"{operation_name}" + r"}}"
             expression = expression.replace(original_text, operation_name)
 
@@ -118,11 +118,11 @@ class CalculatorEngine:
         expression = expression.replace(r"u\left", r"\theta\left")
                 
         # If operation is base, make a diferent parsing without latex. Otherwise, convert LaTeX
-        if expression.startswith("base") and expression.endswith(")"):
-            expression = expression.replace(r"\left", "")
-            expression = expression.replace(r"\right", "")    
-            expression = expression.replace(r"\cdot", "*")
-            expression = expression.replace(r"\frac", "")
+        if expression.startswith("\\baseN") and expression.endswith(")"):
+            #print(f"Expresion detectada como baseN")
+            expression = expression.replace("\\","")
+            expression = expression.replace("left","")
+            expression = expression.replace("right","")
             expression = expression.replace("}{","/").replace("{","").replace("}","")
             #print(f"sin latex: {expression}")
 
@@ -152,13 +152,14 @@ class CalculatorEngine:
         if self.__mode == ADVANCED_MODE:
 
             # Si la operacion es un base(), se evalua y opera sin sympify
-            if expression.startswith("base(") and expression.endswith(")"):
+            if expression.startswith("baseN(") and expression.endswith(")"):
                 # Put the '' in the number, so sympy can interpretate it as a string
                 first_coma = expression.index(",")
-                expression_args_stringfied = expression[:5] + "'" + expression[5:first_coma] + "'" + expression[first_coma:] 
+                expression_args_stringfied = expression[:6] + "'" + expression[6:first_coma] + "'" + expression[first_coma:] 
                 #print(expression_args_stringfied)
 
-                locals_dict = {"base": self.baseOperation}
+                locals_dict = {"baseN": self.baseNum}
+                print(f"Expresion en base: {expression}")
                 result = eval(expression_args_stringfied, {"__builtins__": {}}, locals_dict)
                 return result
 
@@ -175,6 +176,10 @@ class CalculatorEngine:
                 return result
 
             if expression.startswith("diffeq(") and expression.endswith(")"):
+                result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
+                return result
+
+            if expression.startswith("rem(") and expression.endswith(")"):
                 result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
                 return result
             
@@ -353,7 +358,7 @@ class CalculatorEngine:
             return sp.oo
         else:
             return sp.DiracDelta(t)
-
+    '''
     def fun(self, operation:str):
         #result = sp.sympify(operation, locals=self.FUNCTIONS | self.math_vars,rational=True).doit()
         #result = sp.N(result, 50)
@@ -379,6 +384,7 @@ class CalculatorEngine:
         operation = operation.replace("z", const_z)
 
         return operation
+    '''
 
     def baseOperation(self, operation, input_base: int, output_base: int = 10):
         operators = ["+", "-", "*", "/", "^"]
@@ -443,6 +449,8 @@ class CalculatorEngine:
     @staticmethod
     def baseNum(number: str, input_base: int, output_base: int = 10):
         digits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"]
+        if input_base == output_base:
+            return number
 
         if not isinstance(input_base, int) or not isinstance(output_base, int):
             raise TypeError("Las bases deben ser números enteros.")
@@ -454,6 +462,7 @@ class CalculatorEngine:
             raise ValueError("La base de salida debe estar entre 2 y 16.")
 
         number = str(number).upper()
+        number = number.replace(" - ","")
         negative = number.startswith("-")
 
         if negative:
@@ -599,11 +608,10 @@ class CalculatorEngine:
         return result
     
 #########################################################################################################################################
-'''
+
 if __name__ == "__main__":
     
     calc = CalculatorEngine()
-    expr = r"\operatorname{arg}\left(5\right)"
-    result = calc.evaluate2(expr)
+    
+    result = calc.baseNum("45658",10,16)
     print(result)
-'''    

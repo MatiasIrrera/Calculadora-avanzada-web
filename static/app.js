@@ -22,7 +22,7 @@ class CalculatorDisplay {
         if (!event.inputType.startsWith("insert") || event.data == null)
             return;
         
-        const invalid_keyboard_characters = " abcdfghiklmnopqrstuvwGHIKLMNOQRSTUVWXYZ#*$&_;:?¿¡~`=[]{}ç'\"<>"
+        const invalid_keyboard_characters = " abcdfghiklmnopqrstuvwEHIKLMNOQRSTUVWXYZ#*$&_;:?¿¡~`=[]{}ç'\"<>"
         
         if (invalid_keyboard_characters.includes(event.data))
             event.preventDefault();
@@ -109,14 +109,14 @@ class CalculatorDisplay {
 
 // BUTTON MATRIX (in order of position)
 const BUTTON_MATRIX = [
-        ["lim_x→x₀", "df/dx","∫f dx", "ₐ∫ᵇ f dx", "∞"],
-        ["Σaₙ", "∏aₙ", "equa", "base", "taylor"],
+        ["lim_x→x₀", "df/dx","∫f dx", "ₐ∫ᵇ f dx", "dx"],
+        ["Σaₙ", "∏aₙ", "∞", "equa", "taylor"],
         ["x!", "logᵦ", "ln", "|x|", "arg"],
         ["gcd", "lcm", "sin", "cos", "tan"],
-        ["res", "eⁿ", "sin⁻¹", "cos⁻¹", "tan⁻¹" ],
+        ["rem", "eⁿ", "sin⁻¹", "cos⁻¹", "tan⁻¹" ],
         ["x⁻¹" , "xⁿ", "x", "y", "z"],
         ["√x", "x²", "A", "B", "C",],
-        [",", "×10ˣ", "D", "E", "F"],
+        [",", "×10ˣ", "D", "F", "G"],
         ["DEL", "AC","π", "e", "j"],
         ["(", ")", "7", "8", "9"],
         ["÷", "×", "4", "5", "6"],
@@ -214,10 +214,10 @@ function renderButtons() {
             if (row_index >= 2 && row_index <= 7) 
                 button.classList.add("gray-color");
 
-            if ( ["lim_x→x₀", "df/dx", "∫f dx", "ₐ∫ᵇ f dx", "x!", "|x|", "√x", "ⁿ√", "x", "y", "z", "xⁿ", "x²", "x⁻¹", "π", "e", "j"].includes(buttonLabel)) 
+            if ( ["lim_x→x₀", "df/dx", "∫f dx", "ₐ∫ᵇ f dx", "dx", "x!", "|x|", "√x", "ⁿ√", "x", "y", "z", "xⁿ", "x²", "x⁻¹", "π", "e", "j"].includes(buttonLabel)) 
                     button.classList.add("italic");
                 
-            if (["lim_x→x₀", "df/dx", "∫f dx", "ₐ∫ᵇ f dx", "Σaₙ", "∏aₙ", "∞", "equa", "base", "taylor"].includes(buttonLabel)){
+            if (["lim_x→x₀", "df/dx", "∫f dx", "ₐ∫ᵇ f dx", "Σaₙ", "∏aₙ", "∞", "equa", "dx", "taylor"].includes(buttonLabel)){
                 button.classList.add("red-color");
                 //button.setAttribute("hidden", true)
             }
@@ -352,7 +352,7 @@ cursorRight.addEventListener("click", () => {
 
 // SAVE CONSTANT IN LOCALSTORAGE
 function setConstant(name, value) {
-    const constants_name = ["A", "B", "C", "D", "E", "F"]
+    const constants_name = ["A", "B", "C", "D", "F", "G"]
     const variables_name = ["x", "y", "z"]
 
     if (constants_name.includes(name) || variables_name.includes(name))
@@ -366,7 +366,7 @@ function setConstant(name, value) {
 function getConstant(name) {
     let value
 
-    const constants_name = ["A", "B", "C", "D", "E", "F", "x", "y", "z", "ans"]
+    const constants_name = ["A", "B", "C", "D", "F", "G", "x", "y", "z"]
     if (constants_name.includes(name))
     {
         if(localStorage.getItem(name) == null)
@@ -394,7 +394,7 @@ document.querySelectorAll("[data-store-key]").forEach(button => {
 // UPDATE CONSTANTS
 function updateConstantsPanel() {
 
-    const constants = ["A", "B", "C", "D", "F", "x", "y", "z"];
+    const constants = ["A", "B", "C", "D", "F", "G", "x", "y", "z"];
 
     constants.forEach(name => {
         const field = document.getElementById(`constant-${name}`);
@@ -461,7 +461,7 @@ async function calculate() {
     setStatus("Calculating...");
 
     const constants = {};
-    const constants_name = ["A", "B", "C", "D", "E", "F", "x", "y", "z"];
+    const constants_name = ["A", "B", "C", "D", "F", "G", "x", "y", "z"];
 
     constants_name.forEach(name => {constants[name] = getConstant(name);});
 
