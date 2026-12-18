@@ -13,7 +13,7 @@ class CalculatorEngine:
     # -----------------------------------------------------
     def __init__(self):
         self.__mode = CALCULATE_MODE
-        self.last_numeric_result = 0
+        self.last_result = 0
         self.show_decimal = True
         self.polar_form = False
 
@@ -38,7 +38,7 @@ class CalculatorEngine:
             "j": sp.I,
             "I": sp.I,
 
-            "pol": self.phase,
+            "ans": 0,
 
             "sin": sp.sin,
             "cos": sp.cos,
@@ -94,15 +94,22 @@ class CalculatorEngine:
     
     def evaluate2(self, expression: str):
         """Evaluate a LaTeX expression and make the operations."""
-
         # Reemplazar el símbolo de último resultado antes de parsear LaTeX.
+        '''
         if "@" in expression:
-            last_result = sp.sympify(self.last_numeric_result, locals=self.FUNCTIONS | self.math_vars,rational=True).doit()
+            if self.__mode == ADVANCED_MODE:
+                last_result = sp.sympify(self.FUNCTIONS["ans"], locals=self.FUNCTIONS,rational=True).doit()
+            elif self.__mode == CALCULATE_MODE:
+                last_result = sp.sympify(self.FUNCTIONS["ans"], locals=self.FUNCTIONS | self.math_vars,rational=True)
 
-            #expression = expression.replace("@", sp.latex(self.last_numeric_result))
+            #expression = expression.replace("@", sp.latex(self.FUNCTIONS["ans"]))
+            expression = expression.replace("exp", "e**")
             expression = expression.replace("@", f"({sp.latex(last_result, ln_notation=True, imaginary_unit='j')})")
+        '''
+        
+        expression = expression.replace("\\operatorname{ans}", "\\operatorname{\\mathrm{ans}}\\left(\\right)")
 
-        for operation_name in ["rem", "baseN", "gcd", "lcm", "arg", "fun", "equa", "ramp", "pulse", "fourier", "laplace", "invFourier", "invLaplace", "taylor"]:
+        for operation_name in ["ans", "rem", "baseN", "gcd", "lcm", "arg", "fun", "equa", "ramp", "pulse", "fourier", "laplace", "invFourier", "invLaplace", "taylor"]:
             original_text = "operatorname{\\mathrm{" + f"{operation_name}" + r"}}"
             expression = expression.replace(original_text, operation_name)
 
@@ -129,11 +136,15 @@ class CalculatorEngine:
         else:
             expression = str(parse_latex(expression)).strip()
 
-        #print(f"Expression parseado: {expression}")
+        print(f"Expression parseado: {expression}")
 
         if expression.startswith("fun(") and expression.endswith(")"):
             expression_replaced = expression[:4] + "'" + expression[4:-1] + "'" + ")"
             expression = expression_replaced
+
+        # If expression doesn´t parse correctly
+        if "operatorname" in expression:
+            return
 
         # Working in Calculate mode
         if self.__mode == CALCULATE_MODE:
@@ -143,14 +154,14 @@ class CalculatorEngine:
             result_str = str(result)
             result_str = result_str.replace("E", "e")
 
-            self.last_numeric_result = sp.N(result, 50)
+            #self.FUNCTIONS["ans"] = sp.N(result, 50)
+            self.FUNCTIONS["ans"] = sp.N(result, 50)
             self.show_decimal = True
 
             return self._format_complex(sp.N(result, 50))
 
         # Working in Expression mode
         if self.__mode == ADVANCED_MODE:
-
             # Si la operacion es un base(), se evalua y opera sin sympify
             if expression.startswith("baseN(") and expression.endswith(")"):
                 # Put the '' in the number, so sympy can interpretate it as a string
@@ -186,7 +197,8 @@ class CalculatorEngine:
             result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True).doit()
             
             if str(result).lower() != "zoo" and str(result).lower() != "nan" and str(result).lower() != "inf":
-                self.last_numeric_result = result
+                #self.FUNCTIONS["ans"] = result
+                self.FUNCTIONS["ans"] = result
                 self.show_decimal = True
 
             result = str(result)
@@ -216,13 +228,16 @@ class CalculatorEngine:
 
     def ans(self):
         "Returns the last result"
-        if self.last_numeric_result != None:
-            return sp.simplify(self.last_numeric_result)
+        if self.FUNCTIONS["ans"] != None:
+            return sp.simplify(self.FUNCTIONS["ans"])
         else:
             return sp.simplify("0")
 
-    def setLastResult(self, result):
-        self.last_numeric_result = result
+    def showLastResult(self):
+        print(self.FUNCTIONS["ans"])
+
+    def getLastResult(self):
+        return self.FUNCTIONS["ans"]
 
     # -----------------------------------------------------
     # Formateo complejo
@@ -234,8 +249,12 @@ class CalculatorEngine:
         value_format_str = str(value_expr).replace("*i","j").replace("*I","j").replace(" ", "").replace("*j","j")
 
         #If number is bj+a, this change to a+bj
-        value_ordened = eval(value_format_str, self.FUNCTIONS | self.math_vars)
+        if self.__mode == CALCULATE_MODE:
+            value_ordened = eval(value_format_str, self.FUNCTIONS | self.math_vars)
+        elif self.__mode == ADVANCED_MODE:
+            value_ordened = eval(value_format_str, self.FUNCTIONS)
 
+        print(value_ordened)
         value = complex(value_ordened) 
         #print(value)
 
@@ -613,5 +632,8 @@ if __name__ == "__main__":
     
     calc = CalculatorEngine()
     
-    result = calc.baseNum("45658",10,16)
+    result = calc.evaluate2("\\operatorname{\\mathrm{sin}")
     print(result)
+    
+
+    

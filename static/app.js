@@ -223,7 +223,7 @@ function renderButtons() {
             }
 
             if (buttonLabel == "∞")
-                button.style.fontSize = "30px";
+                button.style.fontSize = "200%";
 
             if (buttonLabel == "÷")
                 button.style.fontSize = "22px";
@@ -453,6 +453,7 @@ async function clearCalculator() {
 // =========================
 async function calculate() {
     const latex = expressionDisplay.getValue("latex");
+    display.set_result("Calculating...");
 
     if (!latex.trim())
         return;

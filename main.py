@@ -103,7 +103,7 @@ def evaluate():
             #print(f"{constant} = {value_formated}")
             engine.storeConstant(constant, value_formated)
 
-        #print(f"Expresión recibida: {expression}")
+        print(f"Expresión recibida: {expression}")
         result = engine.evaluate2(expression)
 
         #print(f"resultado: {result} y es de tipo {type(result)}")
@@ -113,9 +113,14 @@ def evaluate():
             #print("El resultado es indeterminado")
             return jsonify({"error": "Math Error"}), 400
 
+        if result == None:
+            #print("El resultado es indeterminado")
+            return jsonify({"error": "Syntax Error"}), 400
+
         if str(result) == "[]":
             return jsonify({"result": "No Solutions"}), 200
 
+        engine.showLastResult()
         result = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
 
         #print(f"resultado a mostrar en display: {result}")
@@ -144,7 +149,9 @@ def get_ans():
     engine = get_engine()
     try:
         string = "@"
-        result = engine.evaluate2(string)
+        #result = engine.evaluate2(string)
+        result = engine.getLastResult()
+        print(f"Ultimo resultado obtenido: {result}")
         result_latex = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
         
         return jsonify({"ans": result_latex})
