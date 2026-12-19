@@ -43,9 +43,9 @@
                     </div>
                     
                     <div class="cursor-controls">
-                        <button type="button" id="cursor-left" title="Move cursor left"> ← </button>
+                        <button type="button" id="cursor-left" title="Move cursor left"> < </button>
 
-                        <button type="button" id="cursor-right" title="Move cursor right"> → </button>
+                        <button type="button" id="cursor-right" title="Move cursor right"> > </button>
                     </div>
 
                     <div class="store-container">
@@ -176,7 +176,7 @@
             <h2>1. Introduction</h2>
             <p>This is a complex scientific calculator, capable of solving everything from the most basic to the most advanced operations in general mathematics 
                 (algebra, mathematical analysis, applied mathematics, etc).</p>
-            <p>All functions and operations (except lcm(), gcd() and res()) support complex numbers. 
+            <p>All functions and operations (except lcm(), gcd() and rem()) support complex numbers. 
                 In some cases, an operation may yield more than one result or an infinite number of results; in these cases, the calculator will display only the main result.</p>
             <p>This calculator has two operating modes: Calculate and Advanced. 
                 The operation of each mode is explained in more detail in the “Mode” section (The next section) </p>
@@ -359,7 +359,7 @@
                 <li><strong>×:</strong> Performs multiplication.</li>
                 <li><strong>÷:</strong> Performs division.</li>
                 <li><strong>%:</strong> Performs percentage calculations.</li>
-                <li><strong>( ):</strong> Groups expressions and defines calculation priority.</li>
+                <li><strong>( ):</strong> Groups expressions or function arguments and defines calculation priority.</li>
                 <li><strong>=:</strong> Evaluates the entered expression.</li>
             </ul>
         </article>
@@ -479,16 +479,16 @@
                 </li>
                 <li>
                     <strong>dx:</strong>
-                    Differential of x. It is used in conjunction with the other advanced-only buttons, with the exception of the taylor button. 
+                    Differential of x. It is used in conjunction with these buttons: "df/dx", "∫f dx:", "ₐ∫ᵇ f dx" (coming soon, also with equa() for differential equations). 
                     You can delete the x and write dy or dz instead.
                 </li>
                 <li>
-                    <strong>equa(1º expression, 2º expression):</strong> 
-                    Solves an equation. The arguments corresponds to the equation written as 1º expression = 2º expression. Returns all the solutions between []
-                    Example 1: equa(x² -3x + 2, 0) = [1, 2]
+                    <strong>equa (1º expression, 2º expression):</strong> 
+                    Solves an equation. The arguments corresponds to the equation written as 1º expression = 2º expression. Returns all the solutions between [ ]. <br>
+                    Example: equa(x² -3x + 2, 0) = [1, 2]
                 </li>
                 <li>
-                    <strong>taylor(function, variable, center, nº terms):</strong> 
+                    <strong>taylor (function, variable, center, nº terms):</strong> 
                     Calculates the taylor serie. The result is expressed in terms of powers of (x - center)^n.<br>
                     Example: taylor(√x, x, 1, 4) = 1/2 + x/2 - [(x-1)^2]/8 + [(x-1)^3]/16
                 </li>
@@ -517,7 +517,7 @@
                     Calculate the absolute value of a real or complex number
                 </li>
                 <li>
-                    <strong>arg(x)</strong>
+                    <strong>arg (x)</strong>
                     Calculate the angle of a complex number
                 </li>
                 <li>
@@ -525,15 +525,15 @@
                     Calculate the factorial of a complex number.
                 </li>
                 <li>
-                    <strong>lcm(a, b):</strong> Calculate the least common multiple of the given integers or real numbers.<br>
+                    <strong>lcm (a, b):</strong> Calculate the least common multiple of the given integers or real numbers.<br>
                     Example: lcm(4, 6) = 12
                 </li>
                 <li>
-                    <strong>gcd(a, b):</strong> Calculate the greatest common divisor of the given integers or real numbers.<br>
+                    <strong>gcd (a, b):</strong> Calculate the greatest common divisor of the given integers or real numbers.<br>
                     Example: gcd(120, 18) = 6
                 </li>
                 <li>
-                    <strong>rem(dividend, divisor):</strong> Calculate the remainder of a integer division. Receives 2 integer arguments, if an argument is 
+                    <strong>rem (dividend, divisor):</strong> Calculate the remainder of a integer division. Receives 2 integer arguments, if an argument is 
                     a real number, rem() will process it as integer<br>
                     Example: rem(30, 4) = 2
                 </li>
@@ -569,22 +569,22 @@
                     Represents the unit pulse function pulse(x). Receives a real number
                 </li>
                 <li>
-                    <strong>Fourier Transform(function, time_variable, frequency_variable):</strong>
+                    <strong>Fourier Transform (function, time_variable, frequency_variable):</strong>
                     Calculates the Fourier transform of a function. The order of arguments is (function, function variable, result variable)<br>
                     Example: fourier(θ(x) * e^(-x), x, y) = 1/(2πjy + 1)
                 </li>
                 <li>
-                    <strong>Laplace Transform(function, time_variable, s_variable):</strong>
+                    <strong>Laplace Transform (function, time_variable, s_variable):</strong>
                     Calculates the Laplace transform of a function. The order of arguments is (function, function variable, result variable)<br>
                     Example: laplace(θ(x), x, y) = 1/y
                 </li>
                 <li>
-                    <strong>Inv Fourier Transform(function, frequency_variable, time_variable):</strong>
+                    <strong>Inv Fourier Transform (function, frequency_variable, time_variable):</strong>
                     Calculates the Inverse Fourier transform of a function. The order of arguments is (function, function variable, result variable)<br>
                     Example: invFourier(2π*δ(2πy - 1), y, x) = e^jx
                 </li>
                 <li>
-                    <strong>Inv Laplace Transform(function, s_variable, time_variable):</strong>
+                    <strong>Inv Laplace Transform (function, s_variable, time_variable):</strong>
                     Calculates the Inverse Laplace transform of a function. The order of arguments is (function, function variable, result variable)<br>
                     Example: laplace(1/(y+2), y, x) = θ(x)*e^(-2x)
                 </li>

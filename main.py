@@ -5,19 +5,12 @@ import database
 import sympy as sp
 
 from sympy.parsing.latex import parse_latex
-
 from flask import Flask, jsonify, render_template, request, session
-
 from calculator.engine import CalculatorEngine
-
-#last_result = 0
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "FLASK_SECRET_KEY",
-    "change-this-secret-key"
-)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY","change-this-secret-key")
 
 _engines = {}
 _lock = threading.Lock()
@@ -40,7 +33,6 @@ def get_engine() -> CalculatorEngine:
             _engines[session_id] = CalculatorEngine()
 
         return _engines[session_id]
-
 
 @app.route("/")
 def index():
@@ -80,7 +72,6 @@ def otherFunctions():
 
     return jsonify(functions_list)
 
-
 @app.route("/api/evaluate", methods=["POST"])
 def evaluate():
     data = request.get_json(silent=True) or {}
@@ -103,28 +94,21 @@ def evaluate():
             #print(f"{constant} = {value_formated}")
             engine.storeConstant(constant, value_formated)
 
-        print(f"Expresión recibida: {expression}")
-        result = engine.evaluate2(expression)
-
-        #print(f"resultado: {result} y es de tipo {type(result)}")
+        #print(f"Expresión recibida: {expression}")
+        result = engine.calculate(expression)
 
         # Return math error if result is indeterminate
-        if str(result).lower() == "nan":
-            #print("El resultado es indeterminado")
+        if str(result).lower() in ["nan", "inf"]:
             return jsonify({"error": "Math Error"}), 400
 
         if result == None:
-            #print("El resultado es indeterminado")
             return jsonify({"error": "Syntax Error"}), 400
 
         if str(result) == "[]":
             return jsonify({"result": "No Solutions"}), 200
 
-        engine.showLastResult()
         result = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
-
         #print(f"resultado a mostrar en display: {result}")
-        
         return jsonify({"result": result})
 
     except Exception as error:
@@ -148,10 +132,8 @@ def get_ans():
     '''
     engine = get_engine()
     try:
-        string = "@"
-        #result = engine.evaluate2(string)
         result = engine.getLastResult()
-        print(f"Ultimo resultado obtenido: {result}")
+        #print(f"Ultimo resultado obtenido: {result}")
         result_latex = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
         
         return jsonify({"ans": result_latex})

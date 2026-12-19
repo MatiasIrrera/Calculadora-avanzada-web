@@ -1,7 +1,5 @@
 import sympy as sp
 from sympy.parsing.latex import parse_latex
-from ast import literal_eval
-from re import match
 
 CALCULATE_MODE = "Calculate"
 ADVANCED_MODE = "Advanced"
@@ -13,18 +11,15 @@ class CalculatorEngine:
     # -----------------------------------------------------
     def __init__(self):
         self.__mode = CALCULATE_MODE
-        self.last_result = 0
-        self.show_decimal = True
-        self.polar_form = False
-
-        self.math_vars = {
+        self.__last_result = 0
+        
+        self.__math_vars = {
             "x": 10,
             "y": 11,
             "z": 12
         }
 
-        self.FUNCTIONS = {
-            #"@": self.ans,
+        self.__FUNCTIONS = {
             "A": 1,
             "B": 2,
             "C": 3,
@@ -47,7 +42,6 @@ class CalculatorEngine:
             "acos": sp.acos,
             "atan": sp.atan,
 
-            #"ln": self.ln,
             "log": self.log_b,
             "exp": sp.exp,
 
@@ -83,30 +77,18 @@ class CalculatorEngine:
         return self.__mode
 
     def storeConstant(self, name:str, value:str):
-        value = sp.sympify(value, locals=self.FUNCTIONS)
+        value = sp.sympify(value, locals=self.__FUNCTIONS)
         #value = self.evaluate2(value)
     
         if name in "ABCDFG":
-            self.FUNCTIONS[name] = value
+            self.__FUNCTIONS[name] = value
 
         elif name in "xyz":
-            self.math_vars[name] = value
+            self.__math_vars[name] = value
     
-    def evaluate2(self, expression: str):
+    def calculate(self, expression: str):
         """Evaluate a LaTeX expression and make the operations."""
-        # Reemplazar el símbolo de último resultado antes de parsear LaTeX.
-        '''
-        if "@" in expression:
-            if self.__mode == ADVANCED_MODE:
-                last_result = sp.sympify(self.FUNCTIONS["ans"], locals=self.FUNCTIONS,rational=True).doit()
-            elif self.__mode == CALCULATE_MODE:
-                last_result = sp.sympify(self.FUNCTIONS["ans"], locals=self.FUNCTIONS | self.math_vars,rational=True)
 
-            #expression = expression.replace("@", sp.latex(self.FUNCTIONS["ans"]))
-            expression = expression.replace("exp", "e**")
-            expression = expression.replace("@", f"({sp.latex(last_result, ln_notation=True, imaginary_unit='j')})")
-        '''
-        
         expression = expression.replace("\\operatorname{ans}", "\\operatorname{\\mathrm{ans}}\\left(\\right)")
 
         for operation_name in ["ans", "rem", "baseN", "gcd", "lcm", "arg", "fun", "equa", "ramp", "pulse", "fourier", "laplace", "invFourier", "invLaplace", "taylor"]:
@@ -126,17 +108,16 @@ class CalculatorEngine:
                 
         # If operation is base, make a diferent parsing without latex. Otherwise, convert LaTeX
         if expression.startswith("\\baseN") and expression.endswith(")"):
-            #print(f"Expresion detectada como baseN")
             expression = expression.replace("\\","")
             expression = expression.replace("left","")
             expression = expression.replace("right","")
             expression = expression.replace("}{","/").replace("{","").replace("}","")
-            #print(f"sin latex: {expression}")
+          
 
         else:
             expression = str(parse_latex(expression)).strip()
 
-        print(f"Expression parseado: {expression}")
+        #print(f"Expression parseado: {expression}")
 
         if expression.startswith("fun(") and expression.endswith(")"):
             expression_replaced = expression[:4] + "'" + expression[4:-1] + "'" + ")"
@@ -146,17 +127,16 @@ class CalculatorEngine:
         if "operatorname" in expression:
             return
 
+        expression = expression.replace("ans", f"{self.__FUNCTIONS["ans"]}")
         # Working in Calculate mode
         if self.__mode == CALCULATE_MODE:
-            #print(expression)
-            result = sp.sympify(expression, locals=self.FUNCTIONS | self.math_vars,rational=True)
-            #print(f"resultado actual {result}")
+            result = sp.sympify(expression, locals=self.__FUNCTIONS | self.__math_vars,rational=True)
             result_str = str(result)
             result_str = result_str.replace("E", "e")
 
-            #self.FUNCTIONS["ans"] = sp.N(result, 50)
-            self.FUNCTIONS["ans"] = sp.N(result, 50)
-            self.show_decimal = True
+            #self.__FUNCTIONS["ans"] = sp.N(result, 50)
+            self.__FUNCTIONS["ans"] = sp.N(result, 50)
+            
 
             return self._format_complex(sp.N(result, 50))
 
@@ -167,10 +147,8 @@ class CalculatorEngine:
                 # Put the '' in the number, so sympy can interpretate it as a string
                 first_coma = expression.index(",")
                 expression_args_stringfied = expression[:6] + "'" + expression[6:first_coma] + "'" + expression[first_coma:] 
-                #print(expression_args_stringfied)
 
                 locals_dict = {"baseN": self.baseNum}
-                print(f"Expresion en base: {expression}")
                 result = eval(expression_args_stringfied, {"__builtins__": {}}, locals_dict)
                 return result
 
@@ -178,28 +156,27 @@ class CalculatorEngine:
             if expression.startswith("equa(") and expression.endswith(")"):
                 #expression_args_stringfied = expression[:5] + "'" + expression[5:-1] + "'" + ")"
                 #expression = expression_args_stringfied
-                equation = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
+                equation = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 result = sp.solve(equation)
                 return result
             
             if expression.startswith("laplace(") and expression.endswith(")"):
-                result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
+                result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 return result
 
             if expression.startswith("diffeq(") and expression.endswith(")"):
-                result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
+                result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 return result
 
             if expression.startswith("rem(") and expression.endswith(")"):
-                result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True)
+                result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 return result
             
-            result = sp.sympify(expression, locals=self.FUNCTIONS,rational=True).doit()
+            result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True).doit()
             
             if str(result).lower() != "zoo" and str(result).lower() != "nan" and str(result).lower() != "inf":
-                #self.FUNCTIONS["ans"] = result
-                self.FUNCTIONS["ans"] = result
-                self.show_decimal = True
+                self.__FUNCTIONS["ans"] = result
+                
 
             result = str(result)
             
@@ -211,12 +188,10 @@ class CalculatorEngine:
             
 
             return result
-        
+
+    '''
     def phase(self, value):
-        value = sp.sympify(
-            value,
-            locals=self.FUNCTIONS
-        )
+        value = sp.sympify(value,locals=self.__FUNCTIONS)
 
         real_part = sp.re(value)
         imaginary_part = sp.im(value)
@@ -225,60 +200,54 @@ class CalculatorEngine:
             imaginary_part,
             real_part
         )
-
+    
+    
     def ans(self):
         "Returns the last result"
-        if self.FUNCTIONS["ans"] != None:
-            return sp.simplify(self.FUNCTIONS["ans"])
+        if self.__FUNCTIONS["ans"] != None:
+            return sp.simplify(self.__FUNCTIONS["ans"])
         else:
             return sp.simplify("0")
 
     def showLastResult(self):
-        print(self.FUNCTIONS["ans"])
+        print(self.__FUNCTIONS["ans"])
+    '''
 
     def getLastResult(self):
-        return self.FUNCTIONS["ans"]
+        return self.__FUNCTIONS["ans"]
 
     # -----------------------------------------------------
     # Formateo complejo
     # -----------------------------------------------------
-
-    
     def _format_complex(self, value_expr):
         "Format a complex number"
         value_format_str = str(value_expr).replace("*i","j").replace("*I","j").replace(" ", "").replace("*j","j")
 
         #If number is bj+a, this change to a+bj
         if self.__mode == CALCULATE_MODE:
-            value_ordened = eval(value_format_str, self.FUNCTIONS | self.math_vars)
+            value_ordened = eval(value_format_str, {"__builtins__": {}}, self.__FUNCTIONS | self.__math_vars)
         elif self.__mode == ADVANCED_MODE:
-            value_ordened = eval(value_format_str, self.FUNCTIONS)
+            value_ordened = eval(value_format_str, {"__builtins__": {}}, self.__FUNCTIONS)
 
-        print(value_ordened)
         value = complex(value_ordened) 
-        #print(value)
+        
 
-        #real = round(value.real, 10)
-        #imag = round(value.imag, 10)
         real = value.real
         imag = value.imag
 
         # Tolerancia para evitar errores de punto flotante.
         tolerance = 1e-12
 
-        # Si la parte imaginaria es prácticamente cero,
-        # mostramos únicamente la parte real.
+        # Si la parte imaginaria es prácticamente cero, mostramos únicamente la parte real.
         
         if abs(imag) < tolerance:
             return CalculatorEngine._format_number(real)
 
-        # Si la parte real es prácticamente cero,
-        # mostramos solamente la parte imaginaria.
+        # Si la parte real es prácticamente cero, mostramos solamente la parte imaginaria.
         if abs(real) < tolerance:
             return CalculatorEngine._format_imaginary(imag)
         
         real_text = CalculatorEngine._format_number(real)
-
         imag_text = CalculatorEngine._format_number(abs(imag))
 
         if imag_text == "1":
@@ -312,7 +281,6 @@ class CalculatorEngine:
     @staticmethod
     def _format_number(value:float):
         "Format a float"
-        #print(f"valor en format_number: {value}")
         if value == 0:
             return "0"
 
@@ -320,18 +288,10 @@ class CalculatorEngine:
         # no mostramos .0.   
         if abs(value) >= 1e16 or abs(value) <= 1e-4:
             result = f"{value:.2e}"
-            #print(f"numero en not.cientifica {result}")
             return result
-
-
-        #if abs(value - round(value)) < 1e-12:
-        #    result = str(int(round(value)))
-        #    print(f"numero :{result}")
-        #    return result
 
         if abs(value - round(value)) == 0:
             result = str(int(round(value)))
-            #print(f"numero :{result}")
             return result
         # Limitamos la representación visual
         # para evitar cantidades absurdamente largas.
@@ -342,13 +302,6 @@ class CalculatorEngine:
 
     #################################################################################################################
     # ENGINE MATHEMATICAL OPERATIONS
-    '''
-    @staticmethod
-    def ln(value):
-        print("Logaritmo natural")
-        if value > 0:
-            return sp.log(value)
-    '''
             
     @staticmethod
     def log_b(value, b = sp.E):
@@ -379,17 +332,17 @@ class CalculatorEngine:
             return sp.DiracDelta(t)
     '''
     def fun(self, operation:str):
-        #result = sp.sympify(operation, locals=self.FUNCTIONS | self.math_vars,rational=True).doit()
+        #result = sp.sympify(operation, locals=self.__FUNCTIONS | self.__math_vars,rational=True).doit()
         #result = sp.N(result, 50)
-        expr_A = str(self.FUNCTIONS["A"])
-        expr_B = str(self.FUNCTIONS["B"])
-        expr_C = str(self.FUNCTIONS["C"])
-        expr_D = str(self.FUNCTIONS["D"])
-        #expr_E = str(self.FUNCTIONS["E"])
-        expr_F = str(self.FUNCTIONS["F"])
-        const_x = str(self.math_vars["x"])
-        const_y = str(self.math_vars["y"])
-        const_z = str(self.math_vars["z"])
+        expr_A = str(self.__FUNCTIONS["A"])
+        expr_B = str(self.__FUNCTIONS["B"])
+        expr_C = str(self.__FUNCTIONS["C"])
+        expr_D = str(self.__FUNCTIONS["D"])
+        #expr_E = str(self.__FUNCTIONS["E"])
+        expr_F = str(self.__FUNCTIONS["F"])
+        const_x = str(self.__math_vars["x"])
+        const_y = str(self.__math_vars["y"])
+        const_z = str(self.__math_vars["z"])
 
         operation = operation.replace("A", expr_A)
         operation = operation.replace("B", expr_B)
@@ -506,16 +459,13 @@ class CalculatorEngine:
         integer_value = 0
 
         for digit in integer_part:
-
             if digit not in digits:
                 raise ValueError(f"Dígito inválido: {digit}")
 
             digit_value = digits.index(digit)
 
             if digit_value >= input_base:
-                raise ValueError(
-                    f"El dígito {digit} no pertenece a la base {input_base}."
-                )
+                raise ValueError(f"El dígito {digit} no pertenece a la base {input_base}.")
 
             integer_value = integer_value * input_base + digit_value
 
@@ -543,8 +493,7 @@ class CalculatorEngine:
         decimal_value = (sp.Integer(integer_value)+ fraction_value)
 
         # ---------------------------------
-        # Conversión de la parte entera
-        # a la base de salida
+        # Conversión de la parte entera a la base de salida
         # ---------------------------------
         output_integer = integer_value
 
@@ -623,17 +572,11 @@ class CalculatorEngine:
     def taylor(expression, variable, center, terms):
         result = expression.series(variable, x0=center,n=terms).removeO()
         result = sp.collect(result, variable - center)
-
         return result
     
 #########################################################################################################################################
-
 if __name__ == "__main__":
-    
     calc = CalculatorEngine()
     
-    result = calc.evaluate2("\\operatorname{\\mathrm{sin}")
+    result = calc.calculate("\\operatorname{\\mathrm{sin}")
     print(result)
-    
-
-    

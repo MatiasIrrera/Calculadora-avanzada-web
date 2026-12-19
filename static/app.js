@@ -1,7 +1,8 @@
 let last_result //Save the last result for store in constants
+let buttonsData = []; //Save all the loaded buttons
+let otherFunctionsData = [] //Save all the extra functions
 
 class CalculatorDisplay {
-
     constructor(expressionElement, resultElement) {
         this.expression = expressionElement;
         this.result = resultElement;
@@ -12,22 +13,7 @@ class CalculatorDisplay {
     
     // INICIALIZACIÓN
     initialize() {
-        this.expression.addEventListener("beforeinput",(event) => this.handleBeforeInput(event, this.expression));
         this.result.textContent = this.defaultResult;
-    }
-
-    // VALIDAR ENTRADA
-    handleBeforeInput(event) {
-        this.set_result("");
-        if (!event.inputType.startsWith("insert") || event.data == null)
-            return;
-        
-        const invalid_keyboard_characters = " abcdfghiklmnopqrstuvwEHIKLMNOQRSTUVWXYZ#*$&_;:?¿¡~`=[]{}ç'\"<>"
-        
-        if (invalid_keyboard_characters.includes(event.data))
-            event.preventDefault();
-        
-        return;
     }
 
     // CONVERTIR TECLAS
@@ -38,13 +24,48 @@ class CalculatorDisplay {
             "P": "\\pi",
             "J": "j",
             "*": "\\cdot"
+            //"(": "("
         };
-
+        //console.log(event.key)
         if (key in conversions) {
             event.preventDefault();
             this.write(conversions[key]);
         }
-    }   
+    } 
+
+    // VALIDAR ENTRADA
+    handleBeforeInput(event) {
+        this.set_result("");
+        
+        if (!event.inputType.startsWith("insert") || event.data == null)
+            return;
+        
+        //console.log(event.data);
+        
+        if (event.data == "\\left(\\right?"){
+            event.preventDefault();
+            expressionDisplay.insert("\\left(");
+            return;
+        }
+        
+        //const invalid_keyboard_characters = " abcdfghiklmnopqrstuvwEHIKLMNOQRSTUVWXYZ#*$&@_;:?¿¡~`=[]{}ç'\"<>"
+        //const valid_keyboard_characters = "0123456789.+-*/pPjJeπxyzABCDFG()%\\"
+
+        for(let i=0; i < buttonsData.length; i++){
+            if ((buttonsData[i].text_display == event.data))
+                return;
+        }
+        for(let i=0; i < otherFunctionsData.length; i++){
+            if ((otherFunctionsData[i].text_display == event.data))
+                return;
+        }
+        event.preventDefault()
+        //if (invalid_keyboard_characters.includes(event.data))
+        //    event.preventDefault();
+        //if (!(valid_keyboard_characters.includes(event.data) || event.data == "\\pi" || event.data == "\\cdot"))
+        //    event.preventDefault();
+        return;
+    }
 
     // AGREGAR CARACTERES
     write(text) {
@@ -124,8 +145,7 @@ const BUTTON_MATRIX = [
         ["%", "=", "0", ".", "Ans"],
     ]
 
-let buttonsData = []; //Save all the loaded buttons
-let otherFunctionsData = []
+
 
 // MODE SELECTOR ELEMENT
 const modeSelect = document.getElementById("mode");
@@ -137,11 +157,10 @@ const expressionDisplay = document.getElementById("expression");
 const resultDisplay = document.getElementById("result");
 const display = new CalculatorDisplay(expressionDisplay, resultDisplay);
 
-// Desactiva los comandos de calculos en linea
-expressionDisplay.inlineShortcuts = {};
-
-// Evita que se pegue un texto en el display
-expressionDisplay.addEventListener('paste', e => e.preventDefault());
+// MATH-FIELD EXPRESSION DISPLAY
+expressionDisplay.inlineShortcuts = {}; // Desactiva los comandos de calculos en linea
+expressionDisplay.menuItems = []; // Desactiva el menu para insertar elementos como matrices, simbolos, etc
+expressionDisplay.addEventListener('paste', e => e.preventDefault()); // Evita que se pegue un texto en el display
 
 /*
 // HIDE RED BUTTONS
@@ -223,7 +242,7 @@ function renderButtons() {
             }
 
             if (buttonLabel == "∞")
-                button.style.fontSize = "200%";
+                button.style.fontSize = "150%";
 
             if (buttonLabel == "÷")
                 button.style.fontSize = "22px";
@@ -453,13 +472,16 @@ async function clearCalculator() {
 // =========================
 async function calculate() {
     const latex = expressionDisplay.getValue("latex");
-    display.set_result("Calculating...");
 
-    if (!latex.trim())
+    // If expression is an empty string
+    if (!latex.trim()){
+        resultDisplay.textContent = "0"
         return;
+    }
 
     //console.log(latex);
     setStatus("Calculating...");
+    display.set_result("Calculating...");
 
     const constants = {};
     const constants_name = ["A", "B", "C", "D", "F", "G", "x", "y", "z"];
