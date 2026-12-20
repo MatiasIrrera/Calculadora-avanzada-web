@@ -32,6 +32,12 @@ html {
     background-color: white;
     margin: 35px 0;
 }
+
+@media (max-width: 600px) {
+    .sections-separator {
+        width: 200%;
+    }
+}
 /* =========================
    NAVEGATION BAR
 ========================= */
@@ -75,20 +81,29 @@ html {
 
 @media (max-width: 600px) {
     .main-navigation {
-        flex-direction: column;
-        gap: 15px;
-        padding: 15px;
+        width: 500px;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        margin-bottom: 5%;
+
+        background-color: #185eb4;
+        color: white;
     }
 
     .navigation-brand {
         font-size: 18px;
-        text-align: center;
+        /*text-align: center;*/
     }
 
     .navigation-links {
         gap: 25px;
+        font-size: 12px;
     }
 }
+
 /* =========================
    CALCULATOR
 ========================= */
