@@ -4,13 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Scientific complex calculator, base converter">
     <title>Scientific Complex Calculator</title>
     <script src="https://unpkg.com/mathlive"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
-    <div class="calculator-layout">
+    <nav class="main-navigation">
+        <div class="navigation-brand">
+            Macomsoft Calculator
+        </div>
+
+        <div class="navigation-links">
+            <a href="" class="nav-link active" data-section="calculator">
+                S.C. Calculator
+            </a>
+
+            <a href="" class="nav-link" data-section="base-converter">
+                Base converter
+            </a>
+        </div>
+    </nav>
+
+    <div class="calculator-layout" id="calculator">
         <div class="page-container">
             <main class="calculator">
                 <header class="calculator-header">
@@ -140,7 +157,7 @@
 
 
     <!-- ------------------------------------------------ SEPARATOR BETWEEN CALCULATOR AND GUIDE ------------------------------------------------ -->
-    <div class="guide-separator"></div>
+    <div class="sections-separator"></div>
 
     <!-- USER GUIDE -->
     <section class="user-guide" id="user-guide">
@@ -592,6 +609,13 @@
         </article>
 
     </section>
+
+    
+
+    <footer class="page-footer">
+        <div class="sections-separator"></div>
+        <p>@ Copyright</p>
+    </footer>
 
     <script src="{{ url_for('static', filename='app.js') }}"></script>
 
