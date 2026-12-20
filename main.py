@@ -38,6 +38,10 @@ def get_engine() -> CalculatorEngine:
 def index():
     return render_template("index.html")
 
+@app.route("/base-converter")
+def base_converter():
+    return render_template("base_converter.html")
+
 @app.route("/api/buttons", methods=["GET"])
 def buttons():
     buttons_data = database.getAllButtons()
@@ -144,6 +148,24 @@ def get_ans():
 @app.route("/api/reset", methods=["POST"])
 def reset():
     return jsonify({"status": "ok"})
+
+@app.route("/api/base-convert", methods=["POST"])
+def base_convert():
+    data = request.get_json()
+
+    # Receive data from the frontend
+    number = data.get("number")
+    input_base = data.get("input_base")
+    output_base = data.get("output_base")
+
+    try:
+        engine = get_engine()
+        result = engine.baseNum(number, int(input_base), int(output_base))
+
+        return jsonify({"result": str(result)})
+
+    except Exception as error:
+        return jsonify({"error": str(error)}), 400
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000,debug=True)

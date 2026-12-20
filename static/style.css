@@ -12,7 +12,6 @@
 }
 
 body {
-
     justify-content: center;
     align-items: center;
 
@@ -71,7 +70,7 @@ html {
 
 .main-navigation a{
     color: white;
-    text-decoration: none;
+    /*text-decoration: none;*/
 }
 
 .main-navigation a:hover{
@@ -741,3 +740,206 @@ math-field::part(menu-toggle) {
     font-style: italic;
     color: rgb(160, 160, 160);
 }
+
+/*======================================================================================================================================================*/
+/*===========================================     BASE CONVERTER HTML     ======================================================*/
+/*======================================================================================================================================================*/
+
+/* =========================
+   BASE CONVERTER
+========================= 
+#base-converter-page{
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+}*/
+
+#base-converter-page{
+    justify-content: center;
+    align-items: center;
+}
+
+#base-converter-page .main-navigation{
+    width: 100%;
+    margin: 0%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    margin-bottom: 2%;
+
+    background-color: #185eb4;
+    color: white;
+}
+
+.base-converter{
+    display: block;
+    text-align: center;
+    margin: auto;
+    margin-bottom: 5%;
+    width: 400px;
+    max-width: 500px;
+
+    padding: 15px;
+
+    background-color: #202020;
+
+    border: 1px solid #c9c8c8;
+    border-radius: 12px;
+}
+
+.base-converter h3{
+    text-align: left;
+    margin-bottom: 2px;
+}
+
+.base-converter .expression, .base-converter .result {
+    width: 100%;
+    font-family: "Cambria", "STIX Two Math", "Times New Roman", serif;
+    font-style: italic;
+    box-sizing: border-box;
+}
+
+.base-converter .expression {
+    padding: 2px 0;
+}
+
+.base-converter .result {
+    padding: 2px 0;
+    border: none;
+    outline: none;
+}
+
+.base-converter .buttons-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 45px);
+}
+
+/* =========================
+   BASE SELECTORS
+========================= */
+.base-selectors {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.base-input, .base-output {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 25%;
+    margin-left: 3%;
+    margin-right: 3%;
+}
+
+.base-input label, .base-output label {
+    font-size: 14px;
+    color: white;
+}
+
+.base-input input, .base-output input {
+    padding: 8px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    background-color: #303030;
+    color: white;
+    font-size: 16px;
+}
+
+
+.base-selectors #cursor-left, .base-selectors #cursor-right{
+    width: 35px;
+    height: px;
+}
+
+#converter-description{
+    text-align: center;
+    margin-bottom: 5%;
+    padding: 10px;
+}
+
+.converter-page-footer{
+    width: 100%
+}
+
+@media (max-width: 600px) {
+    #base-converter-page .main-navigation{
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 10px;
+        margin-bottom: 5%;
+        gap: 3px;
+
+        background-color: #185eb4;
+        color: white;
+    }
+
+    #base-converter-page .navigation-brand{
+        font-size: 15px;
+    }
+
+    #base-converter-page .navigation-links{
+        font-size: 9px;
+        text-align: right;
+    }
+
+    .base-converter{
+        width: 300px;
+    }
+
+    .base-selectors #cursor-left, .base-selectors #cursor-right{
+        width: 25px;
+        height: 25px;
+    }    
+    .base-input label, .base-output label {
+        font-size: 11px;
+    }
+
+    .converter-page-footer .sections-separator{
+        width: 100%;
+    }
+
+    #converter-description{
+        margin: 2%;
+        font-size: 11px;
+    }
+}
+
+/*
+@media (max-width: 380px) {
+    #base-converter-page .main-navigation{
+        width: 120%;
+        margin-top: 0%;
+    }
+
+    .base-converter {
+        padding: 8px;
+    }
+
+    .base-converter .display-container {
+        padding: 6px;
+    }
+
+    .base-converter .base-selectors {
+        gap: 8px;
+    }
+
+    .base-converter .base-input label, .base-converter .base-output label {
+        font-size: 12px;
+    }
+
+    .base-converter .buttons-grid {
+        gap: 4px;
+    }
+
+}
+*/

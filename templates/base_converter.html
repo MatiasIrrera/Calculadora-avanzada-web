@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Complex Calculator</title>
+    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body id="base-converter-page">
+    <nav class="main-navigation">
+        <div class="navigation-brand">
+            Macomsoft Calculators
+        </div>
+
+        <div class="navigation-links">
+            <a href="{{ url_for('index') }}" class="nav-link active" data-section="calculator">
+                S.C. Calculator
+            </a>
+
+            <a href="{{ url_for('base_converter') }}" class="nav-link" data-section="base-converter">
+                Base converter
+            </a>
+        </div>
+    </nav>
+
+    <main class="base-converter" id="base-converter">
+        <header id="base-converter-header">
+            <h3>Base converter calculator</h3>
+        </header>
+        <!-- Display -->
+        <section class="display-container">
+
+            <input type="text" id="base-expression" class="expression" autocomplete="off" spellcheck="false">
+
+            <input type="text" id="base-result" class="result" readonly>
+
+        </section>
+
+        <!-- Base selectors -->
+        <section class="base-selectors">
+
+            <div class="base-input">
+                <label for="input-base">Input base</label>
+                <input type="number" id="input-base" min="2" max="16" step="1" value="10">
+            </div>
+
+            <div class="cursor-controls">
+                <button type="button" id="cursor-left" title="Move cursor left"> < </button>
+
+                <button type="button" id="cursor-right" title="Move cursor right"> > </button>
+            </div>
+
+            <div class="base-output">
+                <label for="output-base">Output base</label>
+                <input type="number" id="output-base" min="2" max="16" step="1" value="2">
+            </div>
+
+        </section>
+
+        <!-- Keypad -->
+        <section id="base-buttons" class="buttons-grid" aria-label="Base converter keypad">
+
+            <button type="button" class="calculator-button special">DEL</button>
+            <button type="button" class="calculator-button special">AC</button>
+            <button type="button" class="calculator-button">7</button>
+            <button type="button" class="calculator-button">8</button>
+            <button type="button" class="calculator-button">9</button>
+
+            <button type="button" class="calculator-button">A</button>
+            <button type="button" class="calculator-button">B</button>
+            <button type="button" class="calculator-button">4</button>
+            <button type="button" class="calculator-button">5</button>
+            <button type="button" class="calculator-button">6</button>
+
+            <button type="button" class="calculator-button">C</button>
+            <button type="button" class="calculator-button">D</button>
+            <button type="button" class="calculator-button">1</button>
+            <button type="button" class="calculator-button">2</button>
+            <button type="button" class="calculator-button">3</button>
+
+            <button type="button" class="calculator-button">E</button>
+            <button type="button" class="calculator-button">F</button>
+            <button type="button" class="calculator-button">0</button>
+            <button type="button" class="calculator-button">.</button>
+            <button type="button" class="calculator-button equals">=</button>
+
+        </section>
+
+    </main>
+
+    <article id="converter-description">
+        <p >
+            This is the base converter calculator. Use the selectors below the display to choose the input base (the base of the number to be entered) 
+            and the output base (the base of the result).
+        </p>
+        <p>
+            The buttons work the same way as in the S.C. Calculator.
+        </p>
+    </article>
+    
+    <footer class="page-footer converter-page-footer">
+        <div class="sections-separator"></div>
+        <p>@ Copyright</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='base_converter.js') }}"></script>
+</body>
+</html>
