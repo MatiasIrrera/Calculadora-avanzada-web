@@ -4,9 +4,9 @@ import threading
 import database
 import sympy as sp
 
-from sympy.parsing.latex import parse_latex
 from flask import Flask, jsonify, render_template, request, session
 from calculator.engine import CalculatorEngine
+from calculator.process_evaluation import evaluate_in_process
 
 app = Flask(__name__)
 
@@ -14,6 +14,8 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY","change-this-secret-key")
 
 _engines = {}
 _lock = threading.Lock()
+_calculation_slots = threading.BoundedSemaphore(2)
+CALCULATION_TIMEOUT = 5  # Seconds, including process startup and formatting.
 
 # CREATE DATABASE IF NO EXISTS
 if database.isBaseEmpty():
@@ -79,10 +81,12 @@ def otherFunctions():
 @app.route("/api/evaluate", methods=["POST"])
 def evaluate():
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Solicitud inválida."}), 400
 
     expression = data.get("expression")
     mode = data.get("mode", "Calculate")
-    constants:dict = data.get("constants")
+    constants = data.get("constants") or {}
 
     if not isinstance(expression, str) or not expression.strip():
         return jsonify({"error": "No hay ninguna operación para resolver."}), 400
@@ -90,39 +94,30 @@ def evaluate():
     if mode not in ("Calculate", "Advanced"):
         return jsonify({"error": "Modo de calculadora inválido."}), 400
 
+    if not isinstance(constants, dict) or any(
+        not isinstance(value, str) for value in constants.values()
+    ):
+        return jsonify({"error": "Constantes inválidas."}), 400
+
+    if not _calculation_slots.acquire(blocking=False):
+        return jsonify({"error": "La calculadora está ocupada. Intenta nuevamente."}), 503
+
     try:
         engine = get_engine()
-        engine.setMode(mode)
-        for constant, value in constants.items():
-            value_formated = parse_latex(value)
-            #print(f"{constant} = {value_formated}")
-            engine.storeConstant(constant, value_formated)
-
-        #print(f"Expresión recibida: {expression}")
-        result = engine.calculate(expression)
-
-        # Return math error if result is indeterminate
-        if str(result).lower() in ["nan", "inf"]:
-            return jsonify({"error": "Math Error"}), 400
-
-        if result == None:
-            return jsonify({"error": "Syntax Error"}), 400
-
-        if str(result) == "[]":
-            return jsonify({"result": "No Solutions"}), 200
-
-        result = sp.latex(sp.sympify(result), ln_notation=True, imaginary_unit='j')
-        #print(f"resultado a mostrar en display: {result}")
-        return jsonify({"result": result})
-
-    except Exception as error:
+        status, response, updated_engine = evaluate_in_process(
+            engine, expression, mode, constants, CALCULATION_TIMEOUT
+        )
+        if updated_engine is not None:
+            with _lock:
+                _engines[session["calculator_session_id"]] = updated_engine
+        return jsonify(response), status
+    except TimeoutError:
+        return jsonify({"error": "La operación superó el tiempo máximo de cálculo."}), 408
+    except Exception:
         app.logger.exception("Error al evaluar la expresión")
-
-        #return jsonify({"error": str(error) or "Math ERROR"}), 400
-        if type(error).__name__ == "ValueError" or type(error).__name__ == "NameError" or type(error).__name__ == "AttributeError":
-            return jsonify({"error": "Math Error"}), 400
-        else:
-            return jsonify({"error": "Syntax Error"}), 400
+        return jsonify({"error": "Error al ejecutar el cálculo."}), 500
+    finally:
+        _calculation_slots.release()
 
 @app.route("/api/get_ans", methods=["GET"])
 def get_ans():
