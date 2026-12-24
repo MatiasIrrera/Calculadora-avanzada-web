@@ -6,7 +6,7 @@ import time
 
 import sympy as sp
 from sympy.parsing.latex import parse_latex
-from engine import CalculatorEngine
+from calculator.engine import CalculatorEngine
 
 def _evaluate_in_child(connection, engine: CalculatorEngine, expression, mode, constants):
     try:
