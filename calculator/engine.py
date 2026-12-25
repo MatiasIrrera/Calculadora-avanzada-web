@@ -189,30 +189,6 @@ class CalculatorEngine:
 
             return result
 
-    '''
-    def phase(self, value):
-        value = sp.sympify(value,locals=self.__FUNCTIONS)
-
-        real_part = sp.re(value)
-        imaginary_part = sp.im(value)
-
-        return sp.atan2(
-            imaginary_part,
-            real_part
-        )
-    
-    
-    def ans(self):
-        "Returns the last result"
-        if self.__FUNCTIONS["ans"] != None:
-            return sp.simplify(self.__FUNCTIONS["ans"])
-        else:
-            return sp.simplify("0")
-
-    def showLastResult(self):
-        print(self.__FUNCTIONS["ans"])
-    '''
-
     def getLastResult(self):
         return self.__FUNCTIONS["ans"]
 
