@@ -141,7 +141,8 @@ function clear() {
 function validateBase() {
     const out = Number(outputBase.value);
     if (!Number.isInteger(out) || out < 2 || out > 16) {
-        resultDisplay.value = "Invalid output base";
+        resultDisplay.value = "Syntax Error";
+        resultDisplay.title = "";
         return false;
     }
     return true;
@@ -180,6 +181,7 @@ function tokenizeBaseExpression(expression) {
 
 function calculate() {
     if (!validateBase()) return;
+    resultDisplay.title = "";
     try {
         const tokens = tokenizeBaseExpression(expressionDisplay.value);
         let approximate = false;
@@ -303,8 +305,10 @@ const RationalMath = (() => {
         return {n, d};
     }
     function parseNumber(text, base = 10) {
-        if (!Number.isInteger(base) || base < 2 || base > 16 || text.length > 256)
-            throw new Error("Unsupported");
+        // Una base fuera de 2..16 es una entrada inválida.
+        if (!Number.isInteger(base) || base < 2 || base > 16)
+            throw new Error("Syntax Error");
+        if (text.length > 256) throw new Error("Unsupported");
         const parts = text.toUpperCase().split(".");
         if (parts.length > 2 || !parts.join("")) throw new Error("Syntax Error");
         let n = 0n, d = 1n;

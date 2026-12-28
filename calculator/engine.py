@@ -6,6 +6,57 @@ ADVANCED_MODE = "Advanced"
 
 class CalculatorEngine:
     """First-stage evaluator for basic complex-number expressions."""
+
+    class ComplexNumber:
+        """Representa un resultado de SymPy y prepara su texto para mostrarlo."""
+
+        def __init__(self, value):
+            self.value = sp.sympify(value)
+            self.real, self.imag = self.value.as_real_imag()
+
+        def __formatComplex(self):
+            """Formatea las dos componentes con 15 cifras significativas."""
+            from decimal import Decimal, localcontext
+
+            def formatComponent(value, imaginary=False):
+                if value == 0:
+                    return "0"
+                if imaginary and value == 1:
+                    return "j"
+                if imaginary and value == -1:
+                    return "-j"
+                if value.is_real is not True or value.is_finite is not True:
+                    raise ValueError("Expected a finite real number")
+
+                with localcontext() as context:
+                    context.prec = 15
+                    number = +Decimal(f"{sp.N(value, 20)}")
+                    if number.is_zero():
+                        return "0"
+                    if abs(number) >= Decimal("1e15") or abs(number) <= Decimal("1e-15"):
+                        mantissa, exponent = format(number, ".14E").split("E")
+                        text = mantissa.rstrip("0").rstrip(".") + f"e{int(exponent)}"
+                    else:
+                        text = format(number, "f")
+                        if "." in text:
+                            text = text.rstrip("0").rstrip(".")
+
+                return text + "j" if imaginary else text
+
+            if self.imag == 0:
+                return formatComponent(self.real)
+            if self.real == 0:
+                return formatComponent(self.imag, imaginary=True)
+            sign = "-" if self.imag.is_negative else "+"
+            return (
+                formatComponent(self.real)
+                + sign
+                + formatComponent(abs(self.imag), imaginary=True)
+            )
+
+        def getStr(self):
+            return self.__formatComplex()
+
     # -----------------------------------------------------
     # Constantes numéricas
     # -----------------------------------------------------
@@ -67,6 +118,11 @@ class CalculatorEngine:
             "invLaplace": sp.inverse_laplace_transform,
             "taylor": self.taylor
         }
+
+    def getEngineComplex(self, string):
+        number = self.ComplexNumber(string)
+        return number.getStr()
+    
     # -----------------------------------------------------
     # Cambio de modo
     # -----------------------------------------------------
@@ -131,14 +187,38 @@ class CalculatorEngine:
         # Working in Calculate mode
         if self.__mode == CALCULATE_MODE:
             result = sp.sympify(expression, locals=self.__FUNCTIONS | self.__math_vars,rational=True)
+            # Los resultados no finitos se comunican como Math Error.
+            if result in (sp.nan, sp.zoo, sp.oo, -sp.oo) or getattr(result, "is_finite", None) is False:
+                raise ZeroDivisionError("Undefined or infinite result")
+
+            # Reconocer ceros simbólicos en expresiones exactas pequeñas.
+            if (
+                isinstance(result, sp.Expr)
+                and result.is_zero is None
+                and not result.has(sp.Float)
+                and result.has(sp.sin, sp.cos, sp.sinh, sp.cosh, sp.exp)
+                and sp.count_ops(result) <= 80
+            ):
+                simplified = sp.simplify(result)
+                if simplified.is_zero is True:
+                    result = sp.S.Zero
+
             result_str = str(result)
             result_str = result_str.replace("E", "e")
 
             #self.__FUNCTIONS["ans"] = sp.N(result, 50)
-            self.__FUNCTIONS["ans"] = sp.N(result, 50)
+            self.__FUNCTIONS["ans"] = result
             
 
-            return self._format_complex(sp.N(result, 50))
+            try:
+                return self.ComplexNumber(result).getStr()
+            except ValueError:
+                # Algunos valores complejos requieren una aproximación para
+                # mostrarse. Ans conserva el resultado original de SymPy.
+                approximate = sp.N(result, 50)
+                if approximate in (sp.nan, sp.zoo, sp.oo, -sp.oo) or getattr(approximate, "is_finite", None) is False:
+                    raise ZeroDivisionError("Undefined or infinite result")
+                return self.ComplexNumber(approximate).getStr()
 
         # Working in Expression mode
         if self.__mode == ADVANCED_MODE:
@@ -159,18 +239,12 @@ class CalculatorEngine:
                 equation = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 result = sp.solve(equation)
                 return result
-            
+
+            '''
             if expression.startswith("laplace(") and expression.endswith(")"):
                 result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
                 return result
-
-            if expression.startswith("diffeq(") and expression.endswith(")"):
-                result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
-                return result
-
-            if expression.startswith("rem(") and expression.endswith(")"):
-                result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True)
-                return result
+            '''
             
             result = sp.sympify(expression, locals=self.__FUNCTIONS,rational=True).doit()
             
@@ -191,90 +265,6 @@ class CalculatorEngine:
 
     def getLastResult(self):
         return self.__FUNCTIONS["ans"]
-
-    # -----------------------------------------------------
-    # Formateo complejo
-    # -----------------------------------------------------
-    def _format_complex(self, value_expr):
-        "Format a complex number"
-        value_format_str = str(value_expr).replace("*i","j").replace("*I","j").replace(" ", "").replace("*j","j")
-
-        #If number is bj+a, this change to a+bj
-        if self.__mode == CALCULATE_MODE:
-            value_ordened = eval(value_format_str, {"__builtins__": {}}, self.__FUNCTIONS | self.__math_vars)
-        elif self.__mode == ADVANCED_MODE:
-            value_ordened = eval(value_format_str, {"__builtins__": {}}, self.__FUNCTIONS)
-
-        value = complex(value_ordened) 
-        
-
-        real = value.real
-        imag = value.imag
-
-        # Tolerancia para evitar errores de punto flotante.
-        tolerance = 1e-12
-
-        # Si la parte imaginaria es prácticamente cero, mostramos únicamente la parte real.
-        
-        if abs(imag) < tolerance:
-            return CalculatorEngine._format_number(real)
-
-        # Si la parte real es prácticamente cero, mostramos solamente la parte imaginaria.
-        if abs(real) < tolerance:
-            return CalculatorEngine._format_imaginary(imag)
-        
-        real_text = CalculatorEngine._format_number(real)
-        imag_text = CalculatorEngine._format_number(abs(imag))
-
-        if imag_text == "1":
-            imag_text = "j"
-
-        else:
-            imag_text += "j"
-
-        if imag >= 0:
-            sign = "+"
-
-        else:
-            sign = "-"
-
-        #return (f"{real_text}" f"{sign}" f"{imag_text}")
-        result = f"{real_text}{sign}{imag_text}"
-        
-        return result
-
-    @staticmethod
-    def _format_imaginary(value: float):
-        "Format an imaginary number"
-        if abs(value - 1) < 1e-12:
-            return "j"
-
-        if abs(value + 1) < 1e-12:
-            return "-j"
-
-        return (CalculatorEngine._format_number(value) + "j")
-
-    @staticmethod
-    def _format_number(value:float):
-        "Format a float"
-        if value == 0:
-            return "0"
-
-        # Si el número es prácticamente entero,
-        # no mostramos .0.   
-        if abs(value) >= 1e16 or abs(value) <= 1e-4:
-            result = f"{value:.2e}"
-            return result
-
-        if abs(value - round(value)) == 0:
-            result = str(int(round(value)))
-            return result
-        # Limitamos la representación visual
-        # para evitar cantidades absurdamente largas.
-        
-        #return num
-        return f"{value:.15g}"
-        
 
     #################################################################################################################
     # ENGINE MATHEMATICAL OPERATIONS
@@ -553,6 +543,6 @@ class CalculatorEngine:
 #########################################################################################################################################
 if __name__ == "__main__":
     calc = CalculatorEngine()
-    
-    result = calc.calculate("\\operatorname{\\mathrm{sin}")
+
+    result = calc.ComplexNumber("e").getStr()
     print(result)

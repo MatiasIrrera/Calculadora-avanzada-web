@@ -10,6 +10,7 @@ import sympy as sp
 from sympy.parsing.latex import parse_latex
 from sympy.parsing.latex.errors import LaTeXParsingError
 from sympy.core.sympify import SympifyError
+from sympy.core.function import AppliedUndef
 from sympy.integrals.transforms import IntegralTransform
 
 from flask import Flask, jsonify, render_template, request, session
@@ -99,6 +100,31 @@ def _check_math_values(value):
                 raise ZeroDivisionError("Invalid logarithm")
 
 
+def _check_pending_operations(value):
+    """Rechaza resultados que aún contienen operaciones sin resolver."""
+    if isinstance(value, (list, tuple, set, sp.MatrixBase)):
+        for item in value:
+            _check_pending_operations(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _check_pending_operations(item)
+    elif isinstance(value, sp.Basic):
+        if value.has(sp.Integral, sp.Derivative, sp.Sum, sp.Product, sp.Limit, IntegralTransform):
+            raise NotImplementedError("Unevaluated operation")
+        # CalculatorEngine puede convertir una transformada a texto con
+        # nombre en minúscula. Al reconstruirla queda como función indefinida.
+        for function in value.atoms(AppliedUndef):
+            if function.func.__name__.lower() in {
+                "fouriertransform", "inversefouriertransform",
+                "laplacetransform", "inverselaplacetransform",
+                "mellintransform", "inversemellintransform",
+                "hankeltransform", "inversehankeltransform",
+                "sine_transform", "inverse_sine_transform",
+                "cosine_transform", "inverse_cosine_transform",
+            }:
+                raise NotImplementedError("Unevaluated transform")
+
+
 def _parse_input(text):
     try:
         # ANTLR's strict parser can reject otherwise valid leading \left.
@@ -145,8 +171,7 @@ def _evaluate_request(engine, expression, mode, constants, ans):
         else:
             result = sp.sympify(result)
             _check_math_values(result)
-            if isinstance(result, sp.Basic) and result.has(sp.Integral, sp.Derivative, sp.Sum, sp.Product, sp.Limit, IntegralTransform):
-                raise NotImplementedError("Unevaluated operation")
+            _check_pending_operations(result)
         
             latex = sp.latex(result, ln_notation=True, imaginary_unit="j")
 

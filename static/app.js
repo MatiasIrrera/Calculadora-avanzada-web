@@ -743,12 +743,17 @@ function formatBackendNumericResult(latex) {
 function scientificResult(latex, mode) {
     const ce = calculatorComputeEngine;
     const expression = scientificExpression(latex, mode);
-    // Un resultado exacto se puede guardar en Ans sin perder cifras.
+    // Conservamos también constantes y expresiones exactas, como sqrt(2)
+    // o ln(2). La aproximación decimal se usa únicamente para la pantalla.
     const isExact = node => {
         if (typeof node === "number") return Number.isSafeInteger(node);
-        if (typeof node === "string") return node === "ImaginaryUnit" || /^-?\d+$/.test(node);
+        if (typeof node === "string")
+            return ["ImaginaryUnit", "Pi", "ExponentialE"].includes(node) || /^-?\d+$/.test(node);
         if (node && !Array.isArray(node) && typeof node.num === "string") return /^-?\d+$/.test(node.num);
-        return Array.isArray(node) && ["Complex", "Rational", "Add", "Multiply", "Negate"].includes(node[0]) &&
+        return Array.isArray(node) &&
+            ["Complex", "Rational", "Add", "Multiply", "Negate", "Power", "Square",
+             "Sqrt", "Root", "Divide", "Abs", "Ln", "Log", "Exp", "Sin", "Cos", "Tan",
+             "Arcsin", "Arccos", "Arctan"].includes(node[0]) &&
             node.slice(1).every(isExact);
     };
     const format = json => ce.box(json).latex
@@ -756,8 +761,10 @@ function scientificResult(latex, mode) {
     // Intentamos primero una respuesta exacta. Solo pedimos N() cuando
     // Calculate necesita una aproximación numérica.
     const exact = expression.evaluate().json;
+    let exactAnswer = null;
     if (isExact(exact)) {
-        const answer = format(exact);
+        exactAnswer = format(exact);
+        const answer = exactAnswer;
         if (answer.length > 1024) throw new Error("Unsupported");
         if (mode !== "Advanced") {
             try {
@@ -766,8 +773,7 @@ function scientificResult(latex, mode) {
             } catch (_) {}
             const numericDisplay = scientificNumericLatex(exact);
             if (numericDisplay !== null) return {answer, display: numericDisplay};
-        }
-        return {answer, display: answer};
+        } else return {answer, display: answer};
     }
     if (mode === "Advanced") throw new Error("Unsupported");
     // N() obtiene una aproximación para Calculate. Advanced delega las
@@ -785,9 +791,10 @@ function scientificResult(latex, mode) {
     if (!numericScalar(json) && !(Array.isArray(json) && json[0] === "Complex" &&
         json.length === 3 && json.slice(1).every(numericScalar))) throw new Error("Unsupported");
     const rounded = numeric.toMathJson({digits: {significant: CALCULATOR_PRECISION}});
-    const answer = scientificNumericLatex(rounded) ?? format(rounded);
-    if (!answer || answer.length > 1024) throw new Error("Unsupported");
-    return {answer, display: answer};
+    const display = scientificNumericLatex(rounded) ?? format(rounded);
+    const answer = exactAnswer ?? display;
+    if (!answer || !display || answer.length > 1024) throw new Error("Unsupported");
+    return {answer, display};
 }
 
 function planCalculatorExpression(latex, mode) {
