@@ -5,6 +5,7 @@ import uuid
 import threading
 import atexit
 import queue
+from collections import deque
 import database
 import sympy as sp
 from sympy.parsing.latex import parse_latex
@@ -23,8 +24,57 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY","change-this-secret-key")
 _engines = {}
 _lock = threading.Lock()
 CALCULATION_WORKERS = 1
-_calculation_slots = threading.BoundedSemaphore(CALCULATION_WORKERS)
-CALCULATION_TIMEOUT = 15  # Incluye la espera, el arranque y el cálculo.
+CALCULATION_MAX_WAITING = 3
+CALCULATION_QUEUE_TIMEOUT = 30
+CALCULATION_TIMEOUT = 15  # Incluye el arranque y el cálculo, después del turno.
+
+
+class _CalculationQueue:
+    """Asigna turnos FIFO a las solicitudes que esperan un proceso."""
+
+    def __init__(self, workers, max_waiting):
+        self.workers = workers
+        self.max_waiting = max_waiting
+        self.active = 0
+        self.waiting = deque()
+        self.condition = threading.Condition()
+
+    def acquire(self, timeout):
+        deadline = time.monotonic() + timeout
+        with self.condition:
+            if self.active < self.workers and not self.waiting:
+                self.active += 1
+                return True
+            if len(self.waiting) >= self.max_waiting:
+                return False
+
+            ticket = object()
+            self.waiting.append(ticket)
+            try:
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return False
+                    if self.waiting[0] is ticket and self.active < self.workers:
+                        self.waiting.popleft()
+                        self.active += 1
+                        self.condition.notify_all()
+                        return True
+                    self.condition.wait(remaining)
+            finally:
+                if ticket in self.waiting:
+                    self.waiting.remove(ticket)
+                    self.condition.notify_all()
+
+    def release(self):
+        with self.condition:
+            if self.active <= 0:
+                raise RuntimeError("No calculation slot to release")
+            self.active -= 1
+            self.condition.notify_all()
+
+
+_calculation_slots = _CalculationQueue(CALCULATION_WORKERS, CALCULATION_MAX_WAITING)
 
 class _CalculationWorker:
     """Proceso reutilizable. Solo una solicitud puede usarlo a la vez."""
@@ -328,7 +378,7 @@ def evaluate():
     if ans is not None and (not isinstance(ans, str) or len(ans) > 2048):
         return jsonify({"error": "Syntax Error"}), 400
 
-    if not _calculation_slots.acquire(blocking=False):
+    if not _calculation_slots.acquire(CALCULATION_QUEUE_TIMEOUT):
         return jsonify({"error": "Process Error"}), 503
 
     try:

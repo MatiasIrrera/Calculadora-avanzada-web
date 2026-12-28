@@ -967,6 +967,8 @@ async function calculate() {
     try {
         const payload = {expression: latex, mode: modeSelect.value, constants};
         if (localAnsPending) payload.ans = last_result;
+        // La solicitud puede esperar su turno o estar calculándose en el servidor.
+        //display.set_result("Wait...");
         const response = await fetch("/api/evaluate", {
             method: "POST", headers: {"Content-Type": "application/json"},
             body: JSON.stringify(payload)
