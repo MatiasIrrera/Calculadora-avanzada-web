@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Scientific complex calculator, base converter">
-    <title>Base Converter</title>
+    <meta name="description" content="Free online number base converter. Convert numbers between binary, octal, decimal and hexadecimal, supporting bases from 2 to 16.">
+    <title>Number Base Converter Online (Bases 2-16) | Macomsoft calculators</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 </head>
@@ -91,16 +91,526 @@
 
     </main>
 
-    <article id="converter-description">
-        <p >
-            This is the base converter calculator. Use the selectors below the display to choose the input base (the base of the number to be entered) 
-            and the output base (the base of the result).
-        </p>
-        <p>
-            The buttons work the same way as in the S.C. Calculator.
-        </p>
-    </article>
-    
+    <section id="converter-description">
+        
+    <!-- SEPARATOR BETWEEN CONVERTER AND GUIDE -->
+    <div class="guide-separator"></div>
+
+    <!-- USER GUIDE -->
+    <section class="user-guide base-guide" id="user-guide">
+
+        <header class="guide-header">
+            <h1>User Guide</h1>
+            <p>
+                This guide explains how to use the Base Converter and take advantage of its different features.
+            </p>
+        </header>
+
+        <!-- INDEX -->
+        <nav class="guide-index">
+            <h2>Index</h2>
+
+            <div class="guide-index-grid">
+                <a href="#base-guide-introduction">1. Introduction</a>
+                <a href="#base-guide-selection">2. Base Selection</a>
+                <a href="#base-guide-buttons">3. Buttons</a>
+                <a href="#base-guide-examples">4. Usage Examples</a>
+            </div>
+        </nav>
+
+        <!-- 1. INTRODUCTION -->
+        <article class="guide-section" id="base-guide-introduction">
+            <h2>1. Introduction</h2>
+
+            <p>
+                The Base Converter is a mathematical tool that allows you to convert numbers between different numeral systems, supporting bases from 2 to 16.
+            </p>
+            <p>
+                It also supports mathematical expressions involving numbers written in different bases, allowing you to perform arithmetic operations and convert the result
+                to the desired output base.
+            </p>
+
+        </article>
+
+        <!-- 2. BASE SELECTION -->
+        <article class="guide-section" id="base-guide-selection">
+
+            <h2>2. Base Selection</h2>
+
+            <div class="guide-subsection">
+                <h3>Input Base</h3>
+
+                <p>
+                    The input base is specified directly in the expression using the following notation:
+                </p>
+                <p class="base-guide-formula">
+                    <code>n#number</code>
+                </p>
+                <p>
+                    Where <strong>n</strong> represents the input base (from 2 to 16), and <strong>number</strong> represents the number written in that base.
+                </p>
+                <p>
+                    For example:
+                </p>
+
+                <ul>
+                    <li><code>2#1010</code>: Binary number 1010.</li>
+                    <li><code>8#17</code>: Octal number 17.</li>
+                    <li><code>10#25</code>: Decimal number 25.</li>
+                    <li><code>16#FF</code>: Hexadecimal number FF.</li>
+                    <li><code>12#A5</code>: Number A5 in base 12.</li>
+                </ul>
+
+                <p>
+                    If a number does not include a base prefix, it is interpreted as a decimal number (base 10).
+                </p>
+                <p>
+                    Each number in an expression can have its own base prefix. This makes it possible to combine numbers from different numeral systems in the same calculation.
+                </p>
+                <p>
+                    For example:
+                    <code>2#1010 + 16#A</code>
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Output Base</h3>
+
+                <p>
+                    The output base determines the numeral system used to express the final result.
+                </p>
+                <p>
+                    To select it, use the <strong>Output base</strong> field located below the display, on the right side. Enter an integer between 2 and 16.
+                </p>
+                <p>
+                    For example, if you enter <code>2#1010 + 16#A</code> and select base 2, the result will be <code>10100</code>.
+                    If you select base 16, the result will be <code>14</code>.
+                </p>
+            </div>
+
+        </article>
+        <!-- 3. BUTTONS -->
+        <article class="guide-section" id="base-guide-buttons">
+            <h2>3. Buttons</h2>
+            <div class="guide-subsection">
+
+                <h3>Number Buttons (0–9)</h3>
+                <p>
+                    These buttons insert numerical digits into the expression. Their validity depends on the base of the number being entered.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Letter Buttons (A–F)</h3>
+
+                <p>
+                    These buttons insert the additional digits required by numeral systems with bases greater than 10. Each letter represents a numerical value:
+                </p>
+
+                <ul>
+                    <li><strong>A:</strong> 10</li>
+                    <li><strong>B:</strong> 11</li>
+                    <li><strong>C:</strong> 12</li>
+                    <li><strong>D:</strong> 13</li>
+                    <li><strong>E:</strong> 14</li>
+                    <li><strong>F:</strong> 15</li>
+                </ul>
+
+                <p>
+                    For example, the digit F can be used in base 16, but not in base 12.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Decimal Separator (.)</h3>
+
+                <p>
+                    Inserts a decimal point, allowing you to enter numbers with fractional parts.
+                </p>
+                <p>
+                    For example, <code>10#10.5</code> represents the decimal number 10.5, while <code>2#10.1</code> represents the binary number 10.1.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Mathematical Operators</h3>
+
+                <p>
+                    These buttons allow you to perform arithmetic operations between numbers, including numbers written in different bases.
+                </p>
+
+                <ul>
+                    <li><strong>+ :</strong> Performs addition.</li>
+                    <li><strong>− :</strong> Performs subtraction.</li>
+                    <li><strong>× :</strong> Performs multiplication.</li>
+                    <li><strong>÷ :</strong> Performs division.</li>
+                    <li><strong>^ :</strong> Raises a number to a power.</li>
+                </ul>
+
+                <p>
+                    Parentheses <strong>( )</strong> allow you to group expressions and specify the order in which operations are performed.
+                </p>
+
+                <p>
+                    The <strong>#</strong> button is used to specify the base of a number.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Equals (=)</h3>
+                <p>
+                    Evaluates the entered expression and converts the result to the selected output base.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>All Clear (AC)</h3>
+                <p>
+                    Clears the entire expression and the displayed result.
+                </p>
+
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Delete (DEL)</h3>
+
+                <p>
+                    Deletes the character immediately before the cursor. If a portion of the expression is selected, it deletes the selected characters instead.
+                </p>
+            </div>
+
+            <div class="guide-subsection">
+                <h3>Cursor Movement (&lt; and &gt;)</h3>
+
+                <p>
+                    These buttons move the cursor one position to the left or right, respectively.
+                </p>
+                <p>
+                    They are especially useful when editing an expression without having to delete and re-enter its entire contents.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 4. USAGE EXAMPLES -->
+        <article class="guide-section" id="base-guide-examples">
+            <h2>4. Usage Examples</h2>
+            <p>
+                The following examples demonstrate the different conversion and calculation capabilities of the Base Converter.
+            </p>
+
+            <!-- A. COMMON BASE CONVERSIONS -->
+            <div class="guide-subsection">
+                <h3>Common Base Conversions</h3>
+
+                <p>
+                    These examples show conversions between the most commonly used numeral systems.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Input</th>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>2#1010</code></td>
+                                <td>10</td>
+                                <td><code>10</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#25</code></td>
+                                <td>2</td>
+                                <td><code>11001</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#255</code></td>
+                                <td>16</td>
+                                <td><code>FF</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>16#FF</code></td>
+                                <td>10</td>
+                                <td><code>255</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>8#75</code></td>
+                                <td>16</td>
+                                <td><code>3D</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- B. LESS COMMON BASES -->
+            <div class="guide-subsection">
+                <h3>Less Common Number Bases</h3>
+
+                <p>
+                    The converter also supports less common numeral systems, including bases 3, 4, 5, 6, 7 and 12.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Input</th>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>3#102</code></td>
+                                <td>10</td>
+                                <td><code>11</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#42</code></td>
+                                <td>4</td>
+                                <td><code>222</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>6#154</code></td>
+                                <td>8</td>
+                                <td><code>106</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>12#A5</code></td>
+                                <td>10</td>
+                                <td><code>125</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>5#234</code></td>
+                                <td>7</td>
+                                <td><code>126</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- C. FRACTIONAL NUMBERS -->
+            <div class="guide-subsection">
+                <h3>Fractional Number Conversions</h3>
+
+                <p>
+                    Numbers with fractional parts can also be converted between different bases.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Input</th>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>10#10.5</code></td>
+                                <td>2</td>
+                                <td><code>1010.1</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>4#1.2</code></td>
+                                <td>10</td>
+                                <td><code>1.5</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>6#3.3</code></td>
+                                <td>10</td>
+                                <td><code>3.5</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>12#2.6</code></td>
+                                <td>10</td>
+                                <td><code>2.5</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- D. MATHEMATICAL OPERATIONS -->
+            <div class="guide-subsection">
+                <h3>Mathematical Operations</h3>
+
+                <p>
+                    The Base Converter can perform the four basic arithmetic operations and exponentiation.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Expression</th>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Addition (+)</td>
+                                <td><code>2#1010 + 16#A</code></td>
+                                <td>10</td>
+                                <td><code>20</code></td>
+                            </tr>
+                            <tr>
+                                <td>Subtraction (−)</td>
+                                <td><code>12#A5 − 10#25</code></td>
+                                <td>10</td>
+                                <td><code>100</code></td>
+                            </tr>
+                            <tr>
+                                <td>Multiplication (×)</td>
+                                <td><code>3#102 × 4#12</code></td>
+                                <td>10</td>
+                                <td><code>66</code></td>
+                            </tr>
+                            <tr>
+                                <td>Division (÷)</td>
+                                <td><code>2#1100 ÷ 6#3</code></td>
+                                <td>10</td>
+                                <td><code>4</code></td>
+                            </tr>
+                            <tr>
+                                <td>Exponentiation (^)</td>
+                                <td><code>2#11 ^ 3#10</code></td>
+                                <td>10</td>
+                                <td><code>27</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- E. MIXED-BASE EXPRESSIONS -->
+            <div class="guide-subsection">
+                <h3>Mixed-Base Expressions</h3>
+
+                <p>
+                    One of the main features of this converter is the ability to combine numbers written in different bases within the same expression.
+                </p>
+                <p>
+                    Each number can have its own base prefix, regardless of the bases used by the other numbers in the expression.
+                </p>
+                <p>
+                    For example: <code>2#1010 + 16#A</code> combines a binary number and a hexadecimal number in the same calculation.
+                </p>
+                <p>
+                    The following examples also include fractional numbers and different arithmetic operations.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Expression</th>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>2#10.1 + 10#0.5</code></td>
+                                <td>10</td>
+                                <td><code>3</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#9.5 − 2#10.1</code></td>
+                                <td>10</td>
+                                <td><code>7</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#2.5 × 4#2</code></td>
+                                <td>10</td>
+                                <td><code>5</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#7.5 ÷ 2#10</code></td>
+                                <td>4</td>
+                                <td><code>3.3</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>10#9 ^ 10#0.5</code></td>
+                                <td>10</td>
+                                <td><code>3</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <!-- F. DIFFERENT OUTPUT BASES -->
+            <div class="guide-subsection">
+                <h3>Different Output Bases</h3>
+
+                <p>
+                    The same expression can produce different representations depending on the selected output base.
+                </p>
+                <p>
+                    Consider the following expression:
+                </p>
+                <p class="base-guide-formula">
+                    <code>2#110101 + 16#AF</code>
+                </p>
+                <p>
+                    Both numbers are converted to their numerical values, the addition is performed, and the result is expressed in the selected output base.
+                </p>
+
+                <div class="base-guide-table-wrapper">
+                    <table class="base-guide-table">
+                        <thead>
+                            <tr>
+                                <th>Output Base</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2</td><td><code>11100100</code></td></tr>
+                            <tr><td>3</td><td><code>22110</code></td></tr>
+                            <tr><td>4</td><td><code>3210</code></td></tr>
+                            <tr><td>6</td><td><code>1020</code></td></tr>
+                            <tr><td>8</td><td><code>344</code></td></tr>
+                            <tr><td>10</td><td><code>228</code></td></tr>
+                            <tr><td>12</td><td><code>170</code></td></tr>
+                            <tr><td>16</td><td><code>E4</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
     <footer class="page-footer converter-page-footer">
         <div class="sections-separator"></div>
         <p>@ Copyright</p>

@@ -859,13 +859,18 @@ math-field::part(menu-toggle) {
 }
 
 #converter-description{
-    text-align: center;
+    text-align: left;
     margin-bottom: 5%;
     padding: 10px;
 }
 
+#converter-description code{
+    background-color: black;
+}
+
 .converter-page-footer{
-    width: 100%
+    width: 100%;
+    margin-bottom: 0;
 }
 
 @media (max-width: 600px) {
