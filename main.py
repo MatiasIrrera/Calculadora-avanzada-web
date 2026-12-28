@@ -16,12 +16,13 @@ from sympy.integrals.transforms import IntegralTransform
 
 from flask import Flask, jsonify, render_template, request, session
 from calculator.engine import CalculatorEngine
+from collections import OrderedDict
 
 app = Flask(__name__)
-
 app.secret_key = os.environ.get("FLASK_SECRET_KEY","change-this-secret-key")
 
-_engines = {}
+_engines = OrderedDict()
+MAX_SESSIONS = 50
 _lock = threading.Lock()
 CALCULATION_WORKERS = 1
 CALCULATION_MAX_WAITING = 3
@@ -127,6 +128,9 @@ def get_engine() -> CalculatorEngine:
 
     with _lock:
         if session_id not in _engines:
+            if len(_engines) >= MAX_SESSIONS:
+                _engines.popitem(last=False)
+
             _engines[session_id] = CalculatorEngine()
 
         return _engines[session_id]
